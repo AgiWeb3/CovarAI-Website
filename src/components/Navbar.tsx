@@ -273,10 +273,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Request Demo / POC Action Button - Multi-Hue Flow Gradient */}
           <button
             onClick={() => onRequestDemo()}
-            className="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#4ee48b] via-[#38d677] to-[#00d2ff] hover:brightness-110 text-[#05160b] font-bold text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-[#4ee48b]/20 hover:shadow-[#4ee48b]/35 transition-all cursor-pointer whitespace-nowrap active:scale-95 shrink-0"
+            className="min-h-11 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#4ee48b] via-[#38d677] to-[#00d2ff] hover:brightness-110 text-[#05160b] font-bold text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-[#4ee48b]/20 hover:shadow-[#4ee48b]/35 transition-all cursor-pointer whitespace-nowrap active:scale-95 shrink-0"
+            aria-label={lang === 'en' ? 'Book POC' : lang === 'zh-TW' ? '預約方案 POC' : '预约方案 POC'}
           >
             <Sparkles className="w-3.5 h-3.5 text-[#05160b] shrink-0" />
-            <span>{lang === 'en' ? 'Book POC' : lang === 'zh-TW' ? '預約方案 POC' : '预约方案 POC'}</span>
+            <span className="sm:hidden">POC</span>
+            <span className="hidden sm:inline">{lang === 'en' ? 'Book POC' : lang === 'zh-TW' ? '預約方案 POC' : '预约方案 POC'}</span>
           </button>
 
           {/* Language Switcher - Anchored at the far right to prevent any center overlap */}
@@ -284,11 +286,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="lang-switch-btn"
               onClick={() => setLangMenuOpen(!langMenuOpen)}
-              className="flex items-center justify-between gap-1 sm:gap-1.5 min-w-[72px] sm:min-w-[94px] px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:text-white bg-white/[0.06] hover:bg-white/10 border border-white/10 hover:border-white/20 backdrop-blur-md transition-all cursor-pointer whitespace-nowrap"
+              className="min-h-11 flex items-center justify-between gap-1 sm:gap-1.5 min-w-11 sm:min-w-[94px] px-2 sm:px-3 py-1.5 rounded-full text-xs font-medium text-gray-300 hover:text-white bg-white/[0.06] hover:bg-white/10 border border-white/10 hover:border-white/20 backdrop-blur-md transition-all cursor-pointer whitespace-nowrap"
               aria-label="Language Selector"
             >
               <div className="flex items-center gap-1 sm:gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-[#4ee48b] shrink-0" />
+                <Globe className="hidden sm:block w-3.5 h-3.5 text-[#4ee48b] shrink-0" />
                 <span className="hidden sm:inline text-xs">{languageLabels[lang]}</span>
                 <span className="sm:hidden text-[10px] font-mono">
                   {lang === 'en' ? 'EN' : lang === 'zh-TW' ? '繁' : '简'}
@@ -323,7 +325,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile/Tablet Menu Trigger - Visible up to XL screens */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="xl:hidden p-1.5 sm:p-2 rounded-xl bg-white/[0.06] hover:bg-white/10 text-gray-300 hover:text-white border border-white/10 transition-colors shrink-0 cursor-pointer backdrop-blur-md"
+            className="xl:hidden min-h-11 min-w-11 flex items-center justify-center p-1.5 sm:p-2 rounded-xl bg-white/[0.06] hover:bg-white/10 text-gray-300 hover:text-white border border-white/10 transition-colors shrink-0 cursor-pointer backdrop-blur-md"
+            aria-expanded={mobileMenuOpen}
             aria-label="Toggle Menu"
           >
             {mobileMenuOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
@@ -333,7 +336,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile/Tablet Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="xl:hidden px-4 pt-3 pb-6 bg-[#040e08]/98 border-b border-[#1f794d]/40 space-y-3 backdrop-blur-2xl">
+        <div className="xl:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain px-4 pt-3 pb-6 bg-[#040e08]/98 border-b border-[#1f794d]/40 space-y-3 backdrop-blur-2xl">
           <div className="text-[11px] font-mono text-[#4ee48b] uppercase tracking-wider px-2">
             {lang === 'en' ? 'Decision Portals' : lang === 'zh-TW' ? '角色專屬決策通道' : '角色专属决策通道'}
           </div>

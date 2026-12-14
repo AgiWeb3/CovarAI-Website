@@ -14,7 +14,11 @@ import { ProductsTechView } from './components/ProductsTechView';
 import { WhitepaperModal } from './components/WhitepaperModal';
 import { DemoModal } from './components/DemoModal';
 import { MobileQuickDrawer } from './components/MobileQuickDrawer';
+import { IndustryLanding } from './components/IndustryLanding';
+import { AnalyticsConsent } from './components/AnalyticsConsent';
 import { getInitialLanguage, persistLanguage } from './utils/language';
+import { canonicalOrigin, languageFromQuery, languages, parseRoute, routeContent, routePath, type PageId } from './utils/routes';
+import { trackEvent } from './utils/analytics';
 
 // Declare AOS global for TypeScript
 declare global {
@@ -27,8 +31,10 @@ declare global {
 }
 
 export default function App() {
-  const [lang, setLang] = useState<Language>(() => getInitialLanguage());
-  const [activeView, setActiveView] = useState<ActivePageView>('home');
+  const initialRoute = parseRoute(window.location.pathname);
+  const [lang, setLang] = useState<Language>(() => initialRoute?.lang ?? languageFromQuery(new URLSearchParams(window.location.search).get('lang')) ?? getInitialLanguage());
+  const [page, setPage] = useState<PageId>(() => initialRoute?.page ?? 'home');
+  const activeView: ActivePageView = page.startsWith('solutions/') ? 'home' : page as ActivePageView;
   const [selectedIndustry, setSelectedIndustry] = useState<IndustryScenarioId>('legal');
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [isWhitepaperModalOpen, setIsWhitepaperModalOpen] = useState(false);
@@ -36,41 +42,55 @@ export default function App() {
   const [preselectedScenario, setPreselectedScenario] = useState<string | undefined>();
 
   useEffect(() => {
+    const handlePopState = () => {
+      const route = parseRoute(window.location.pathname);
+      if (route) {
+        setLang(route.lang);
+        setPage(route.page);
+      } else if (window.location.pathname === '/') {
+        setLang(languageFromQuery(new URLSearchParams(window.location.search).get('lang')) ?? getInitialLanguage());
+        setPage('home');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (window.location.pathname === '/') {
+      const query = new URLSearchParams(window.location.search);
+      query.delete('lang');
+      const suffix = query.toString();
+      window.history.replaceState(null, '', `${routePath({ lang, page })}${suffix ? `?${suffix}` : ''}${window.location.hash}`);
+    }
     document.documentElement.lang = lang === 'zh-CN' ? 'zh-CN' : lang === 'zh-TW' ? 'zh-TW' : 'en';
     document.documentElement.setAttribute('data-lang', lang);
 
-    // Dynamic SEO Titles & Meta Description Updates for Search Engines & Social Sharing
-    if (activeView === 'executive') {
-      document.title = lang === 'en'
-        ? 'CovarAI Executive — Slash 70%+ GPU TCO with Zero Hardware CapEx'
-        : lang === 'zh-TW'
-        ? 'CovarAI 商業與管理決策 — 算力 TCO 直降 70%+，告別重資產機房'
-        : 'CovarAI 商业与管理决策 — 算力 TCO 直降 70%+，告别重资产机房';
-    } else if (activeView === 'security') {
-      document.title = lang === 'en'
-        ? 'CovarAI Security — Zero-Plaintext in VRAM & FRE 502 Legal Exemption'
-        : lang === 'zh-TW'
-        ? 'CovarAI 安全與合規中心 — 顯存 0 明文、數學不可逆與特權豁免'
-        : 'CovarAI 安全与合规中心 — 显存 0 明文、数学不可逆与特权豁免';
-    } else if (activeView === 'developer') {
-      document.title = lang === 'en'
-        ? 'CovarAI Developer — 3-Line Transparent Proxy & <3.5% Latency'
-        : lang === 'zh-TW'
-        ? 'CovarAI 架構與開發者 — 3 行代碼無感代理與 671B 微秒級延遲'
-        : 'CovarAI 架构与开发者 — 3 行代码无感代理与 671B 微秒级延迟';
-    } else if (activeView === 'products') {
-      document.title = lang === 'en'
-        ? 'CovarAI Tech — Algebraic Covariance & Zero-Plaintext MoE Architecture'
-        : lang === 'zh-TW'
-        ? 'CovarAI 產品與技術架構 — 代數協變混淆與零明文 MoE 密態計算'
-        : 'CovarAI 产品与技术架构 — 代数协变混淆与零明文 MoE 密态计算';
-    } else {
-      document.title = lang === 'en'
-        ? 'CovarAI — Confidential AI Infrastructure for Regulated Enterprises'
-        : lang === 'zh-TW'
-        ? 'CovarAI — 企業級大模型密態計算與智能體安全基礎設施'
-        : 'CovarAI — 企业级大模型密态计算与智能体安全基础设施';
-    }
+    const { title, description } = routeContent({ lang, page });
+    const url = `${canonicalOrigin}${routePath({ lang, page })}`;
+    document.title = title;
+    const setMeta = (selector: string, value: string) => document.querySelector(selector)?.setAttribute('content', value);
+    setMeta('meta[name="description"]', description);
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', description);
+    setMeta('meta[property="og:url"]', url);
+    document.querySelectorAll('script[type="application/ld+json"]').forEach((item) => item.remove());
+    const structuredData = document.createElement('script');
+    structuredData.type = 'application/ld+json';
+    structuredData.id = 'page-structured-data';
+    structuredData.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url, inLanguage: lang });
+    document.head.appendChild(structuredData);
+    document.querySelectorAll('link[rel="canonical"], link[hreflang]').forEach((item) => item.remove());
+    const addLink = (rel: string, href: string, hreflang?: string) => {
+      const link = document.createElement('link');
+      link.rel = rel;
+      link.href = href;
+      if (hreflang) link.hreflang = hreflang;
+      document.head.appendChild(link);
+    };
+    addLink('canonical', url);
+    languages.forEach((language) => addLink('alternate', `${canonicalOrigin}${routePath({ lang: language, page })}`, language === 'zh-CN' ? 'zh-Hans' : language === 'zh-TW' ? 'zh-Hant' : 'en'));
+    addLink('alternate', `${canonicalOrigin}${routePath({ lang: 'en', page })}`, 'x-default');
 
     if (window.AOS) {
       window.AOS.init({
@@ -80,11 +100,23 @@ export default function App() {
         offset: 50,
       });
       window.AOS.refresh();
+      document.documentElement.classList.add('aos-ready');
     }
-  }, [lang, activeView, selectedIndustry]);
+  }, [lang, page, selectedIndustry]);
+
+  const navigate = (nextPage: PageId, nextLang = lang) => {
+    const nextPath = routePath({ lang: nextLang, page: nextPage });
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', `${nextPath}${window.location.search}`);
+    }
+    setPage(nextPage);
+    setLang(nextLang);
+  };
+
+  const setActiveView = (view: ActivePageView) => navigate(view);
 
   const handleLanguageChange = (newLang: Language) => {
-    setLang(newLang);
+    navigate(page, newLang);
     persistLanguage(newLang);
     setTimeout(() => {
       if (window.AOS) {
@@ -94,19 +126,18 @@ export default function App() {
   };
 
   const handleOpenDemoModal = (scenarioName?: string) => {
+    trackEvent('cta_click');
     setPreselectedScenario(scenarioName);
     setIsDemoModalOpen(true);
   };
 
   const handleSelectIndustry = (id: IndustryScenarioId) => {
     setSelectedIndustry(id);
-    if (activeView !== 'home') {
-      setActiveView('home');
-    }
+    navigate(`solutions/${id}`);
   };
 
   return (
-    <div className="min-h-screen bg-[#040e08] text-[#f2f5f3] font-sans selection:bg-[#4ee48b]/30 selection:text-[#4ee48b] antialiased relative overflow-x-hidden">
+    <div className="min-h-screen pb-[calc(6rem+env(safe-area-inset-bottom))] bg-[#040e08] text-[#f2f5f3] font-sans selection:bg-[#4ee48b]/30 selection:text-[#4ee48b] antialiased relative overflow-x-hidden">
       {/* Background Ambient Multi-Spectrum Aurora Elements (Ultra-lightweight GPU-native radial gradients, 0 filter overhead) */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(78,228,139,0.12),rgba(5,22,11,0.6),rgba(3,10,6,0.95))] pointer-events-none -z-30" />
       <div className="fixed inset-0 bg-grid-pattern opacity-40 pointer-events-none -z-20" />
@@ -139,7 +170,7 @@ export default function App() {
 
       {/* Main View Router */}
       <main>
-        {activeView === 'home' && (
+        {page === 'home' && (
           /* Streamlined Landing Page with Persona Fast-Track & Interactive Sandbox */
           <div className="animate-fade-in">
             {/* Section 1: Business Value Hero */}
@@ -147,9 +178,8 @@ export default function App() {
               lang={lang}
               onRequestDemo={() => handleOpenDemoModal()}
               onSelectIndustry={(id) => {
-                setSelectedIndustry(id);
-                const el = document.getElementById('solutions');
-                el?.scrollIntoView({ behavior: 'smooth' });
+                handleSelectIndustry(id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               onSwitchToProducts={() => {
                 setActiveView('developer');
@@ -199,6 +229,10 @@ export default function App() {
               onOpenWhitepaper={() => setIsWhitepaperModalOpen(true)}
             />
           </div>
+        )}
+
+        {page.startsWith('solutions/') && (
+          <IndustryLanding lang={lang} industry={page.slice('solutions/'.length) as IndustryScenarioId} onRequestDemo={handleOpenDemoModal} />
         )}
 
         {activeView === 'executive' && (
@@ -253,6 +287,18 @@ export default function App() {
           />
         )}
       </main>
+      <nav aria-label="Site pages" className="max-w-7xl mx-auto px-6 pb-12 flex flex-wrap gap-4 text-sm text-gray-400">
+        {(['legal', 'healthcare', 'finance'] as IndustryScenarioId[]).map((industry) => (
+          <a key={industry} href={`${routePath({ lang, page: `solutions/${industry}` })}${window.location.search}`} className="hover:text-[#4ee48b]">
+            {routeContent({ lang, page: `solutions/${industry}` }).title.split(' | ')[0]}
+          </a>
+        ))}
+        {(['executive', 'security', 'developer', 'products'] as const).map((view) => (
+          <a key={view} href={`${routePath({ lang, page: view })}${window.location.search}`} className="hover:text-[#4ee48b]">
+            {routeContent({ lang, page: view }).title.split(' | ')[0]}
+          </a>
+        ))}
+      </nav>
 
       {/* Mobile Floating Quick Dock & Bottom Sheet Drawer */}
       <MobileQuickDrawer
@@ -284,6 +330,7 @@ export default function App() {
         lang={lang}
         initialScenario={preselectedScenario}
       />
+      <AnalyticsConsent lang={lang} />
     </div>
   );
 }

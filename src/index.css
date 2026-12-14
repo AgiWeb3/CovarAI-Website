@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+html:not(.aos-ready) [data-aos] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 @theme {
   --color-forest-950: #05160b;
   --color-pine-950: #04140a;

@@ -35,7 +35,7 @@ export const SecurityHub: React.FC<SecurityHubProps> = ({
     <div className="animate-fade-in">
       {/* Top Header Navigation Strip */}
       <div className="pt-20 sm:pt-24 pb-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="p-3 sm:p-4 rounded-2xl bg-[#061c0e]/90 border border-[#1f794d]/40 flex flex-row items-center justify-between gap-4 backdrop-blur-xl shadow-[0_0_20px_rgba(78,228,139,0.1)]">
+        <div className="p-3 sm:p-4 rounded-2xl bg-[#061c0e]/90 border border-[#1f794d]/40 flex flex-wrap items-center justify-between gap-4 backdrop-blur-xl shadow-[0_0_20px_rgba(78,228,139,0.1)]">
           <div className="flex items-center gap-3">
             <button
               onClick={onBackToHome}
@@ -51,7 +51,7 @@ export const SecurityHub: React.FC<SecurityHubProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <div
               className="px-3 py-1.5 rounded-xl bg-zinc-900/60 text-zinc-400 border border-zinc-800 text-xs font-mono flex items-center gap-1.5 cursor-not-allowed select-none"
               title={lang === 'en' ? 'Security Audit Whitepaper is currently being updated for official release' : '安全审计白皮书正在完善中，后续正式放出'}

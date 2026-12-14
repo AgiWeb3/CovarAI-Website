@@ -50,7 +50,6 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-# Sitemaps & AI Knowledge Base (Supporting both www.covarai.com and covarai.com)
+# Canonical sitemap and AI knowledge base
 Sitemap: https://www.covarai.com/sitemap.xml
-Sitemap: https://covarai.com/sitemap.xml
 # LLMs Context: https://www.covarai.com/llms.txt

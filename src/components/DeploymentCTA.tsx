@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Language, DeploymentModeDetail, PocStep } from '../types';
 import { translations } from '../translations';
+import { createLeadSubmission, submitLead } from '../utils/lead';
+import { trackEvent } from '../utils/analytics';
 import {
   Cloud,
   Server,
@@ -42,15 +44,49 @@ export const DeploymentCTA: React.FC<DeploymentCTAProps> = ({ lang }) => {
   const [selectedTier, setSelectedTier] = useState(cta.tierOptions?.[0] || 'SaaS Gateway POC');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [error, setError] = useState('');
+  const [leadId, setLeadId] = useState('');
+  const submissionIdRef = useRef<string | null>(null);
+  const formStartedRef = useRef(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!email) return;
+    trackEvent('cta_click');
+    setError('');
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+
+    const form = e.currentTarget;
+    const submissionId = submissionIdRef.current ?? crypto.randomUUID();
+    submissionIdRef.current = submissionId;
+
+    try {
+      const response = await submitLead(createLeadSubmission({
+        submissionId,
+        name,
+        company,
+        email,
+        requestType: selectedTier,
+        language: lang,
+        consent,
+        website: String(new FormData(form).get('website') ?? ''),
+      }));
+      submissionIdRef.current = null;
+      setLeadId(response.id);
       setSubmitted(true);
-    }, 900);
+      trackEvent('form_success');
+    } catch {
+      trackEvent('form_failure');
+      setError(
+        lang === 'en'
+          ? 'We could not submit your request. Please try again.'
+          : lang === 'zh-TW'
+          ? '提交失敗，請稍後重試。'
+          : '提交失败，请稍后重试。',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const activeMode = (t.modes[activeModeIndex] || t.modes[0]) as DeploymentModeDetail;
@@ -439,16 +475,19 @@ export const DeploymentCTA: React.FC<DeploymentCTAProps> = ({ lang }) => {
                 {(cta.tierOptions || []).slice(0, 3).map((opt, idx) => {
                   const labels =
                     lang === 'en'
-                      ? ['🔑 Free Sandbox API Key', '📄 5-Min CIO/CISO Brief', '🛡️ 7-Day Red-Team POC']
+                      ? ['🔑 Sandbox Evaluation', '📄 Executive Brief', '🛡️ 7-Day POC']
                       : lang === 'zh-TW'
-                      ? ['🔑 免費申領測試 API Key', '📄 下載 5 分鐘高管簡報', '🛡️ 預約 7 天紅隊盲測 POC']
-                      : ['🔑 免费申领测试 API Key', '📄 下载 5 分钟高管简报', '🛡️ 预约 7 天红队盲测 POC'];
+                      ? ['🔑 沙箱評估', '📄 高管簡報', '🛡️ 7天 POC']
+                      : ['🔑 沙箱评估', '📄 高管简报', '🛡️ 7天 POC'];
                   const isActive = selectedTier === opt;
                   return (
                     <button
                       key={idx}
                       type="button"
-                      onClick={() => setSelectedTier(opt)}
+                      onClick={() => {
+                        setSelectedTier(opt);
+                        submissionIdRef.current = null;
+                      }}
                       className={`py-2.5 px-3 rounded-xl text-xs font-mono font-bold border transition-all cursor-pointer ${
                         isActive
                           ? 'bg-[#4ee48b] text-[#05160b] border-[#4ee48b] shadow-lg shadow-[#4ee48b]/20'
@@ -470,11 +509,24 @@ export const DeploymentCTA: React.FC<DeploymentCTAProps> = ({ lang }) => {
                   {cta.successMsg}
                 </h4>
                 <p className="text-xs text-gray-300 font-mono mt-2">
-                  Channel ID: SEC-ENCLAVE-2026-X7 · Zero-Knowledge NDA Active
+                  {lang === 'en' ? `Request reference: ${leadId}` : `申请编号：${leadId}`}
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="max-w-2xl mx-auto text-left">
+              <form onSubmit={handleSubmit} onFocus={() => {
+                if (!formStartedRef.current) {
+                  formStartedRef.current = true;
+                  trackEvent('form_start');
+                }
+              }} className="max-w-2xl mx-auto text-left">
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="absolute -left-[10000px]"
+                />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <div>
                     <label className="block text-xs font-mono text-gray-400 mb-1">
@@ -485,8 +537,13 @@ export const DeploymentCTA: React.FC<DeploymentCTAProps> = ({ lang }) => {
                       <input
                         type="text"
                         value={name}
-                        onChange={(e) => setName(e.target.value)}
+                        onChange={(e) => {
+                          setName(e.target.value);
+                          submissionIdRef.current = null;
+                        }}
                         placeholder={cta.namePlaceholder}
+                        maxLength={120}
+                        autoComplete="name"
                         className="w-full pl-9 pr-4 py-2.5 rounded-lg bg-white/5 border border-white/20 text-white text-xs sm:text-sm focus:border-[#4ee48b] focus:outline-none"
                         required
                       />
@@ -502,8 +559,13 @@ export const DeploymentCTA: React.FC<DeploymentCTAProps> = ({ lang }) => {
                       <input
                         type="text"
                         value={company}
-                        onChange={(e) => setCompany(e.target.value)}
+                        onChange={(e) => {
+                          setCompany(e.target.value);
+                          submissionIdRef.current = null;
+                        }}
                         placeholder={cta.companyPlaceholder}
+                        maxLength={200}
+                        autoComplete="organization"
                         className="w-full pl-9 pr-4 py-2.5 rounded-lg bg-white/5 border border-white/20 text-white text-xs sm:text-sm focus:border-[#4ee48b] focus:outline-none"
                         required
                       />
@@ -517,7 +579,10 @@ export const DeploymentCTA: React.FC<DeploymentCTAProps> = ({ lang }) => {
                   </label>
                   <select
                     value={selectedTier}
-                    onChange={(e) => setSelectedTier(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedTier(e.target.value);
+                      submissionIdRef.current = null;
+                    }}
                     className="w-full px-4 py-2.5 rounded-lg bg-zinc-900 border border-white/20 text-gray-200 text-xs sm:text-sm focus:border-[#4ee48b] focus:outline-none"
                   >
                     {(cta.tierOptions || []).map((opt, oIdx) => (
@@ -535,20 +600,59 @@ export const DeploymentCTA: React.FC<DeploymentCTAProps> = ({ lang }) => {
                     <input
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        submissionIdRef.current = null;
+                      }}
                       placeholder={cta.emailPlaceholder}
+                      maxLength={254}
+                      autoComplete="email"
                       className="w-full pl-10 pr-4 py-3 rounded-lg bg-white/5 border border-white/20 text-white text-xs sm:text-sm focus:border-[#4ee48b] focus:outline-none"
                       required
                     />
                   </div>
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !consent}
                     className="px-8 py-3 rounded-lg bg-[#4ee48b] text-[#05160b] hover:bg-[#38d677] font-bold text-xs sm:text-sm transition-all whitespace-nowrap active:scale-95 disabled:opacity-50 cursor-pointer shadow-lg shadow-[#4ee48b]/20"
                   >
                     {isSubmitting ? cta.submitting : cta.submitBtn}
                   </button>
                 </div>
+
+                <label className="flex items-start gap-2 mb-4 text-xs leading-relaxed text-gray-300">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => {
+                      setConsent(e.target.checked);
+                      submissionIdRef.current = null;
+                    }}
+                    required
+                    className="mt-0.5 accent-[#4ee48b]"
+                  />
+                  <span>
+                    {lang === 'en'
+                      ? 'I agree that CovarAI may use this information to respond to my inquiry. '
+                      : lang === 'zh-TW'
+                      ? '我同意 CovarAI 使用這些資訊回覆本次諮詢。'
+                      : '我同意 CovarAI 使用这些信息回复本次咨询。'}
+                    <a
+                      href="/privacy.html"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[#80f2b0] underline underline-offset-2"
+                    >
+                      {lang === 'en' ? 'Privacy notice' : lang === 'zh-TW' ? '隱私說明' : '隐私说明'}
+                    </a>
+                  </span>
+                </label>
+
+                {error && (
+                  <p role="alert" className="mb-3 text-xs text-rose-300">
+                    {error}
+                  </p>
+                )}
 
                 <div className="text-center text-gray-400 text-xs font-mono">
                   {cta.guarantee}
@@ -603,9 +707,9 @@ export const DeploymentCTA: React.FC<DeploymentCTAProps> = ({ lang }) => {
               <a href="#deployment" className="hover:text-cyan-400 transition-colors">
                 {footer?.links?.products || 'Products'}
               </a>
-              <span className="hover:text-gray-200 cursor-pointer">
+              <a href="/privacy.html" className="hover:text-gray-200 transition-colors">
                 {footer?.links?.privacy || 'Privacy'}
-              </span>
+              </a>
               <span className="hover:text-gray-200 cursor-pointer">
                 {footer?.links?.terms || 'Terms'}
               </span>

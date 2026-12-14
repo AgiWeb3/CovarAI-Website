@@ -187,14 +187,14 @@ export const BusinessHero: React.FC<BusinessHeroProps> = ({
             className="lg:col-span-5 flex flex-col items-center justify-center relative"
           >
             {/* The Restored Interactive Secret Flow Visual */}
-            <div className="w-full relative">
+            <div className="w-full relative sm:mb-20">
               <SecretFlowAnimation 
                 lang={lang}
                 onExploreTechnology={onSwitchToProducts} 
               />
 
               {/* Floating Spinning Mini-Badge at bottom-right corner for tech discovery */}
-              <div className="absolute -bottom-5 -right-3 hidden sm:block select-none pointer-events-auto z-20">
+              <div className="absolute -bottom-20 right-0 hidden sm:block select-none pointer-events-auto z-20">
                 <button
                   onClick={onSwitchToProducts}
                   className="group relative w-24 h-24 rounded-full border border-[#1f794d]/60 bg-[#061c0e]/95 backdrop-blur-xl flex items-center justify-center cursor-pointer hover:border-[#4ee48b]/80 transition-colors shadow-[0_8px_24px_rgba(0,0,0,0.7)]"

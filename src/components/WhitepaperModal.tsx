@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Language } from '../types';
+import { trackEvent } from '../utils/analytics';
 import {
   X,
   FileText,
-  Download,
   ShieldCheck,
   Cpu,
   Binary,
-  CheckCircle2,
   BookOpen,
   Sparkles,
   BrainCircuit,
@@ -39,14 +38,12 @@ export const WhitepaperModal: React.FC<WhitepaperModalProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('executive');
   const [isCopied, setIsCopied] = useState(false);
-  const [downloaded, setDownloaded] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) trackEvent('whitepaper_view');
+  }, [isOpen]);
 
   if (!isOpen) return null;
-
-  const handleDownload = () => {
-    setDownloaded(true);
-    setTimeout(() => setDownloaded(false), 3000);
-  };
 
   const bibtexCitation = `@article{covarai2026aloepri,
   title={AloePri: Provable Algebraic Covariance Obfuscation and Zero-Trust MCP Enclaves for Frontier MoE Models},
@@ -63,17 +60,17 @@ export const WhitepaperModal: React.FC<WhitepaperModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl animate-fade-in">
-      <div className="relative w-full max-w-5xl max-h-[92vh] bg-slate-950 border border-cyan-500/40 rounded-2xl shadow-[0_0_50px_rgba(6,182,212,0.25)] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl animate-fade-in">
+      <div role="dialog" aria-modal="true" aria-labelledby="whitepaper-title" className="relative w-full max-w-5xl max-h-[calc(100dvh-2rem)] bg-slate-950 border border-cyan-500/40 rounded-2xl shadow-[0_0_50px_rgba(6,182,212,0.25)] flex flex-col overflow-hidden">
         
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
-          <div className="flex items-center gap-3">
+        <div className="shrink-0 px-4 sm:px-6 py-3 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-900/90">
+          <div className="min-w-0 flex items-center gap-3">
             <div className="p-2 rounded-lg bg-cyan-950 text-cyan-400 border border-cyan-800">
               <FileText className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <div className="min-w-0">
+              <h3 id="whitepaper-title" className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center gap-2">
                 <span>CovarAI Technical Whitepaper v3.2</span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">
                   AloePri MoE Spec
@@ -82,21 +79,22 @@ export const WhitepaperModal: React.FC<WhitepaperModalProps> = ({
                   arXiv:2603.14920
                 </span>
               </h3>
-              <p className="text-xs text-slate-400 font-mono">
+              <p className="hidden sm:block text-xs text-slate-400 font-mono">
                 Algebraic Covariance Obfuscation, MCP Zero-Trust &amp; Reasoning CoT Shielding for Frontier LLMs
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label={lang === 'en' ? 'Close' : lang === 'zh-TW' ? '關閉' : '关闭'}
+            className="min-h-11 min-w-11 shrink-0 flex items-center justify-center p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="px-6 border-b border-slate-800 bg-slate-900/50 flex items-center gap-2 overflow-x-auto text-xs font-mono">
+        <div className="shrink-0 px-4 sm:px-6 border-b border-slate-800 bg-slate-900/50 flex items-center gap-2 overflow-x-auto text-xs font-mono">
           <button
             onClick={() => setActiveTab('executive')}
             className={`py-3 px-3 border-b-2 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
@@ -147,7 +145,7 @@ export const WhitepaperModal: React.FC<WhitepaperModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6 text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-8 space-y-6 text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
           
           {/* TAB 1: EXECUTIVE & FRONTIER BREAKTHROUGHS */}
           {activeTab === 'executive' && (
@@ -380,32 +378,19 @@ export const WhitepaperModal: React.FC<WhitepaperModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-4 border-t border-slate-800 bg-slate-900/90 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-slate-800 bg-slate-900/90 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span className="text-xs font-mono text-slate-400">
             Document ID: WP-COVAR-2026-V3.2-CONFIDENTIAL · NIST/ISO/OWASP Aligned
           </span>
           <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-            <button
-              onClick={handleDownload}
-              className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-bold font-mono flex items-center gap-1.5 shadow-lg transition-all active:scale-95 cursor-pointer"
-            >
-              {downloaded ? (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>已生成下载链接 (PDF)</span>
-                </>
-              ) : (
-                <>
-                  <Download className="w-4 h-4" />
-                  <span>下载完整技术白皮书 (PDF)</span>
-                </>
-              )}
-            </button>
+            <span className="px-4 py-2 rounded-xl bg-slate-800 text-slate-400 text-xs font-mono">
+              {lang === 'en' ? 'PDF release pending' : lang === 'zh-TW' ? 'PDF 尚未發布' : 'PDF 尚未发布'}
+            </span>
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors cursor-pointer"
             >
-              关闭
+              {lang === 'en' ? 'Close' : lang === 'zh-TW' ? '關閉' : '关闭'}
             </button>
           </div>
         </div>

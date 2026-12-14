@@ -265,8 +265,8 @@ main();`,
           {/* Left Panel: Multi-Language Code Snippet (7 Cols) */}
           <div data-aos="fade-up" className="lg:col-span-7 rounded-2xl bg-zinc-950 border border-slate-800 overflow-hidden shadow-2xl">
             {/* Tab Navigation */}
-            <div className="flex items-center justify-between bg-slate-900/90 border-b border-slate-800 px-3 py-2 overflow-x-auto">
-              <div className="flex items-center gap-1">
+            <div className="flex items-center justify-between gap-2 bg-slate-900/90 border-b border-slate-800 px-3 py-2">
+              <div className="min-w-0 flex items-center gap-1 overflow-x-auto">
                 {(['python_openai', 'python_langchain', 'java_spring', 'go', 'typescript', 'curl'] as TabType[]).map((tab) => (
                   <button
                     key={tab}

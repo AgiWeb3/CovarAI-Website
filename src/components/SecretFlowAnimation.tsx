@@ -66,7 +66,7 @@ export const SecretFlowAnimation: React.FC<SecretFlowAnimationProps> = ({
         {/* 2 Visual Nodes: Local Vault vs Cloud AI */}
         <div className="grid grid-cols-2 gap-3.5 sm:gap-4 relative py-2">
           {/* Node 1: Local Vault */}
-          <div className="rounded-2xl bg-gradient-to-b from-[#092915]/90 to-[#05160b]/95 border border-[#1f794d]/60 p-4 sm:p-5 flex flex-col items-center justify-between min-h-[215px] shadow-lg relative group">
+          <div className="min-w-0 rounded-2xl bg-gradient-to-b from-[#092915]/90 to-[#05160b]/95 border border-[#1f794d]/60 p-3 sm:p-5 flex flex-col items-center justify-between min-h-[215px] shadow-lg relative group">
             <div className="w-full flex items-center justify-between text-xs text-[#80f2b0] font-mono">
               <span className="font-bold flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#4ee48b] animate-ping" />
@@ -102,7 +102,7 @@ export const SecretFlowAnimation: React.FC<SecretFlowAnimationProps> = ({
           </div>
 
           {/* Node 2: Cloud AI Frontier Model */}
-          <div className="rounded-2xl bg-gradient-to-b from-[#052233]/90 to-[#03131c]/95 border border-[#0099ff]/50 p-4 sm:p-5 flex flex-col items-center justify-between min-h-[215px] shadow-lg relative group">
+          <div className="min-w-0 rounded-2xl bg-gradient-to-b from-[#052233]/90 to-[#03131c]/95 border border-[#0099ff]/50 p-3 sm:p-5 flex flex-col items-center justify-between min-h-[215px] shadow-lg relative group">
             <div className="w-full flex items-center justify-between text-xs text-[#38bdf8] font-mono">
               <span className="font-bold flex items-center gap-1">
                 <Cpu className="w-3.5 h-3.5 text-[#00d2ff]" />
@@ -128,7 +128,7 @@ export const SecretFlowAnimation: React.FC<SecretFlowAnimationProps> = ({
               <span className="text-xs font-bold text-white mt-3">{t.fullReasoning}</span>
             </div>
 
-            <div className="flex items-center gap-1 text-[11px] font-mono text-[#38bdf8] text-center bg-[#021c2e] px-2 py-0.5 rounded border border-[#0099ff]/40">
+            <div className="max-w-full flex flex-wrap justify-center items-center gap-1 text-[11px] font-mono text-[#38bdf8] text-center bg-[#021c2e] px-2 py-0.5 rounded border border-[#0099ff]/40">
               <EyeOff className="w-3 h-3 text-[#00d2ff]" />
               <span className="font-bold">0 CHARS</span>
               <span>{t.surrendered}</span>
@@ -144,7 +144,7 @@ export const SecretFlowAnimation: React.FC<SecretFlowAnimationProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => setStage(idx)}
-                className={`py-1 px-2 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer ${
+                className={`min-h-11 min-w-0 py-1 px-2 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer ${
                   stage === idx
                     ? 'bg-[#4ee48b] text-[#05160b] shadow-sm'
                     : 'bg-white/5 text-gray-400 hover:text-white'
@@ -160,7 +160,7 @@ export const SecretFlowAnimation: React.FC<SecretFlowAnimationProps> = ({
           </div>
 
           <div className="flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2 text-gray-200">
+            <div className="min-w-0 flex items-center gap-2 text-gray-200">
               <span className="w-2 h-2 rounded-full bg-[#4ee48b] animate-ping shrink-0" />
               <span className="font-medium text-xs leading-snug">
                 {stage === 0 && t.stage0}

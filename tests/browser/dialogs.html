@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CovarAI dialog layout fixture</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import React from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { WhitepaperModal } from '/src/components/WhitepaperModal.tsx';
+      import '/src/index.css';
+
+      const requestedLanguage = new URLSearchParams(location.search).get('lang') || 'en';
+      if (!['en', 'zh-CN', 'zh-TW'].includes(requestedLanguage)) {
+        throw new Error('Unsupported fixture language');
+      }
+      const root = createRoot(document.getElementById('root'));
+      root.render(React.createElement(WhitepaperModal, {
+        isOpen: true,
+        lang: requestedLanguage,
+        onClose: () => root.unmount(),
+      }));
+    </script>
+  </body>
+</html>

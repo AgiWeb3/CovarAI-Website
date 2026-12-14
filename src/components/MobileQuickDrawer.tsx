@@ -107,14 +107,16 @@ export const MobileQuickDrawer: React.FC<MobileQuickDrawerProps> = ({
   return (
     <>
       {/* 1. Universal Floating Bottom Dock (Apple OS Liquid Frosted Glass Dock) */}
-      <div className="fixed bottom-4 inset-x-3 sm:inset-x-6 z-40 pointer-events-none flex justify-center">
-        <div className="relative w-full max-w-2xl pointer-events-auto bg-black/45 backdrop-blur-3xl saturate-150 border border-white/20 rounded-2xl sm:rounded-full p-1.5 sm:p-2 shadow-[inset_0_1px_1px_rgba(255,255,255,0.32),inset_0_-1px_1px_rgba(0,0,0,0.5),0_20px_50px_rgba(0,0,0,0.85),0_0_24px_rgba(78,228,139,0.14)] flex items-center justify-between gap-1 sm:gap-2 transition-all">
+      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-6 z-40 pointer-events-none flex justify-center">
+        <div className="relative w-full max-w-2xl [&>button]:min-h-11 [&>button]:min-w-11 pointer-events-auto bg-black/45 backdrop-blur-3xl saturate-150 border border-white/20 rounded-2xl sm:rounded-full p-1.5 sm:p-2 shadow-[inset_0_1px_1px_rgba(255,255,255,0.32),inset_0_-1px_1px_rgba(0,0,0,0.5),0_20px_50px_rgba(0,0,0,0.85),0_0_24px_rgba(78,228,139,0.14)] flex items-center justify-between gap-1 sm:gap-2 transition-all">
           {/* Apple Specular Top Rim Reflection */}
           <div className="absolute top-0 inset-x-6 h-[1px] bg-gradient-to-r from-transparent via-white/50 to-transparent pointer-events-none" />
 
           {/* Button: Open Role Navigation Drawer */}
           <button
             onClick={onToggleOpen}
+            aria-label={lang === 'en' ? 'Portals' : '快捷导航'}
+            aria-expanded={isOpen}
             className={`py-2 px-2.5 sm:px-3.5 rounded-xl sm:rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer shrink-0 active:scale-95 ${
               isOpen
                 ? 'bg-gradient-to-r from-[#4ee48b] to-[#38d677] text-[#041008] font-bold shadow-[0_0_18px_rgba(78,228,139,0.45),inset_0_1px_1px_rgba(255,255,255,0.5)]'
@@ -123,7 +125,7 @@ export const MobileQuickDrawer: React.FC<MobileQuickDrawerProps> = ({
             title={lang === 'en' ? 'Open All Portals & Solutions' : '展开全景导航'}
           >
             <Compass className={`w-3.5 h-3.5 ${isOpen ? 'text-[#041008]' : 'text-[#4ee48b]'}`} />
-            <span className="truncate">{lang === 'en' ? 'Portals' : '快捷导航'}</span>
+            <span className="hidden sm:inline truncate">{lang === 'en' ? 'Portals' : '快捷导航'}</span>
           </button>
 
           {/* Quick Hub Jump: Overview (Home) - Visible on tablet/desktop */}
@@ -142,6 +144,7 @@ export const MobileQuickDrawer: React.FC<MobileQuickDrawerProps> = ({
           {/* Quick Hub Jump: Executive (CFO ROI) */}
           <button
             onClick={() => handleNavigate(() => onViewChange('executive'))}
+            aria-label={lang === 'en' ? 'CFO ROI' : 'CFO 测算'}
             className={`flex-1 sm:flex-initial py-2 px-2.5 sm:px-3 rounded-xl sm:rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 truncate cursor-pointer active:scale-95 ${
               activeView === 'executive'
                 ? 'bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] text-black font-bold shadow-[0_0_18px_rgba(245,158,11,0.4),inset_0_1px_1px_rgba(255,255,255,0.5)]'
@@ -149,12 +152,13 @@ export const MobileQuickDrawer: React.FC<MobileQuickDrawerProps> = ({
             }`}
           >
             <Briefcase className="w-3.5 h-3.5" />
-            <span className="truncate">{lang === 'en' ? 'CFO ROI' : 'CFO 测算'}</span>
+            <span className="hidden sm:inline truncate">{lang === 'en' ? 'CFO ROI' : 'CFO 测算'}</span>
           </button>
 
           {/* Quick Hub Jump: Security (CISO) */}
           <button
             onClick={() => handleNavigate(() => onViewChange('security'))}
+            aria-label={lang === 'en' ? 'CISO' : '安全防御'}
             className={`flex-1 sm:flex-initial py-2 px-2.5 sm:px-3 rounded-xl sm:rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 truncate cursor-pointer active:scale-95 ${
               activeView === 'security'
                 ? 'bg-gradient-to-r from-rose-500 to-rose-600 text-white font-bold shadow-[0_0_18px_rgba(244,63,94,0.4),inset_0_1px_1px_rgba(255,255,255,0.5)]'
@@ -162,7 +166,7 @@ export const MobileQuickDrawer: React.FC<MobileQuickDrawerProps> = ({
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span className="truncate">{lang === 'en' ? 'CISO' : '安全防御'}</span>
+            <span className="hidden sm:inline truncate">{lang === 'en' ? 'CISO' : '安全防御'}</span>
           </button>
 
           {/* Quick Hub Jump: Developer / Architecture (Architect) - Visible on sm+ */}
@@ -181,10 +185,11 @@ export const MobileQuickDrawer: React.FC<MobileQuickDrawerProps> = ({
           {/* CTA: Quick Request Demo POC */}
           <button
             onClick={() => onRequestDemo()}
-            className="py-2 px-3 sm:px-4 rounded-xl sm:rounded-full text-xs font-bold bg-gradient-to-r from-[#4ee48b] via-[#38d677] to-[#00d2ff] hover:brightness-110 text-[#041008] flex items-center justify-center gap-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_6px_20px_rgba(78,228,139,0.35)] active:scale-95 transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
+            className="py-2 px-2 sm:px-4 rounded-xl sm:rounded-full text-xs font-bold bg-gradient-to-r from-[#4ee48b] via-[#38d677] to-[#00d2ff] hover:brightness-110 text-[#041008] flex items-center justify-center gap-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_6px_20px_rgba(78,228,139,0.35)] active:scale-95 transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#041008]" />
-            <span>{lang === 'en' ? 'POC' : '预约 POC'}</span>
+            <span className="sm:hidden">POC</span>
+            <span className="hidden sm:inline">{lang === 'en' ? 'POC' : '预约 POC'}</span>
           </button>
 
           {/* Quick Scroll To Top Button */}
@@ -208,7 +213,7 @@ export const MobileQuickDrawer: React.FC<MobileQuickDrawerProps> = ({
           />
 
           {/* Drawer Content Card */}
-          <div className="relative z-10 w-full sm:max-w-2xl max-h-[85vh] bg-gradient-to-b from-[#082213] via-[#05180d] to-[#030d07] border sm:border border-[#1f794d]/60 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 overflow-y-auto shadow-2xl flex flex-col gap-5 animate-slide-up sm:animate-fade-in">
+          <div className="relative z-10 w-full sm:max-w-2xl max-h-[85dvh] bg-gradient-to-b from-[#082213] via-[#05180d] to-[#030d07] border sm:border border-[#1f794d]/60 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 overflow-y-auto overscroll-contain shadow-2xl flex flex-col gap-5 animate-slide-up sm:animate-fade-in">
             {/* Top Handle & Close Header */}
             <div className="flex items-center justify-between pb-3 border-b border-[#1f794d]/30">
               <div className="flex items-center gap-2.5">
