@@ -1,104 +1,71 @@
 import React from 'react';
-import { ArrowLeft, Cpu, ShieldCheck, Sparkles, Layers, Code2, Flame } from 'lucide-react';
-import { Language } from '../types';
-import { translations } from '../translations';
-import { HeroSection } from './HeroSection';
-import { CrisisSection } from './CrisisSection';
-import { OnionArchitecture } from './OnionArchitecture';
-import { RedTeamPlayground } from './RedTeamPlayground';
+import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
+import type { Language } from '../types';
+import { homeCopy } from '../utils/home';
+import type { InquiryContext } from '../utils/inquiry';
+import { productDetails, productNames } from '../utils/products';
+import { siteCopy } from '../utils/site';
+import { InquiryCTA, IntegrationPaths, ProductEvidence } from './SiteSections';
 import { TechComparisonMatrix } from './TechComparisonMatrix';
-import { QuickstartIntegration } from './QuickstartIntegration';
-import { DeploymentCTA } from './DeploymentCTA';
+import { OnionArchitecture } from './OnionArchitecture';
+import { DeploymentTopology } from './DeploymentTopology';
 
 interface ProductsTechViewProps {
   lang: Language;
   onBackToHome: () => void;
-  onRequestDemo: () => void;
-  onOpenWhitepaper: () => void;
+  onRequestDemo: (context?: InquiryContext) => void;
+  search?: string;
 }
 
-export const ProductsTechView: React.FC<ProductsTechViewProps> = ({
-  lang,
-  onBackToHome,
-  onRequestDemo,
-  onOpenWhitepaper,
-}) => {
+export function ProductsTechView({ lang, onBackToHome, onRequestDemo, search = '' }: ProductsTechViewProps) {
+  const t = siteCopy[lang];
+  const stories = [...homeCopy[lang].governance.items].sort((a, b) => productNames.indexOf(a.product) - productNames.indexOf(b.product));
   return (
-    <div className="animate-fade-in">
-      {/* Top Navigation Strip */}
-      <div className="pt-20 sm:pt-24 pb-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950/80 border border-white/10 flex flex-wrap items-center justify-between gap-4 backdrop-blur-xl">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onBackToHome}
-              className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-300 hover:text-white border border-cyan-500/20 transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{translations[lang].nav.switchToHome}</span>
-            </button>
-            <div className="h-4 w-[1px] bg-white/20 hidden sm:block" />
-            <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-gray-400">
-              <Cpu className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{translations[lang].nav.productsTech}</span>
+    <div>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-12">
+        <button onClick={onBackToHome} className="min-h-11 inline-flex items-center gap-2 text-sm text-[#80f2b0] hover:text-white"><ArrowLeft aria-hidden="true" className="w-4 h-4" />{t.nav.home}</button>
+        <p className="brand-eyebrow mt-6 text-sm font-medium">{t.products.tag}</p>
+        <h1 className="mt-4 max-w-4xl text-3xl sm:text-5xl font-bold text-white leading-tight">{t.products.title}</h1>
+        <p className="mt-6 max-w-3xl text-lg text-gray-200 leading-relaxed">{t.products.description}</p>
+        <nav className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label={t.products.tag}>
+          {stories.map(story => <a key={story.product} href={`#${story.product.toLowerCase()}`} className="rounded-2xl border border-[#4ee48b]/30 bg-[#061c0e]/70 p-5 hover:border-[#4ee48b] transition-colors">
+            <span className="block text-xl font-bold text-[#80f2b0]">{story.product}</span>
+            <span className="mt-3 block text-sm text-gray-200 leading-relaxed">{story.title}</span>
+            <span className="mt-4 min-h-11 inline-flex items-center gap-2 text-sm text-[#80f2b0]">{t.products.explore}<ArrowRight aria-hidden="true" className="w-4 h-4" /></span>
+          </a>)}
+        </nav>
+      </section>
+      <OnionArchitecture lang={lang} search={search} onRequestDemo={onRequestDemo} />
+      {stories.map(story => {
+        const detail = productDetails[lang][story.product];
+        return <section id={story.product.toLowerCase()} key={story.product} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 scroll-mt-24 border-t border-white/10">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-14">
+            <div>
+              <p className="brand-eyebrow text-sm font-semibold">{story.product}</p>
+              <h2 className="mt-3 text-2xl sm:text-3xl font-bold text-white">{story.title}</h2>
+              <p className="mt-5 text-gray-200 leading-relaxed">{story.direction}</p>
+              <h3 className="mt-6 text-base font-semibold text-white">{t.products.need}</h3>
+              <p className="mt-2 text-sm text-gray-300 leading-relaxed">{detail.need}</p>
+              <button onClick={() => onRequestDemo({ source: 'product', product: story.product })} className="mt-6 min-h-12 px-6 py-3 rounded-full bg-[#4ee48b] text-[#05160b] font-bold inline-flex items-center gap-2">
+                {t.products.action}<ArrowRight aria-hidden="true" className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="rounded-2xl border border-[#1f794d]/50 bg-[#061c0e]/60 p-6 sm:p-8">
+              <h3 className="text-lg font-semibold text-white">{t.products.features}</h3>
+              <ul className="mt-5 space-y-4">{detail.features.map(feature => <li key={feature} className="flex items-start gap-3 text-sm text-gray-200 leading-relaxed">
+                <CheckCircle2 aria-hidden="true" className="mt-0.5 w-4 h-4 text-[#4ee48b] shrink-0" />{feature}
+              </li>)}</ul>
+              <h3 className="mt-7 pt-5 border-t border-white/10 text-base font-semibold text-white">{t.products.output}</h3>
+              <p className="mt-3 text-sm text-gray-300 leading-relaxed">{detail.output}</p>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div
-              className="px-3 py-1.5 rounded-xl bg-zinc-900/80 text-zinc-400 border border-zinc-800 text-xs font-mono flex items-center gap-1.5 cursor-not-allowed select-none"
-              title={lang === 'en' ? 'Technical Whitepaper is currently being updated for official release' : '技术白皮书正在完善中，后续正式放出'}
-            >
-              <span>{translations[lang].nav.whitepaper}</span>
-              <span className="text-[9px] px-1 py-0.2 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
-                {lang === 'en' ? 'Updating' : '完善中'}
-              </span>
-            </div>
-            <button
-              onClick={onRequestDemo}
-              className="px-3.5 py-1.5 rounded-xl bg-cyan-500 text-black hover:bg-cyan-400 font-bold text-xs flex items-center gap-1.5 shadow-lg transition-all cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{translations[lang].nav.requestDemo}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Deep-Tech Components */}
-      <HeroSection
-        lang={lang}
-        onGetStarted={onRequestDemo}
-        onRequestDemo={onRequestDemo}
-        onOpenWhitepaper={onOpenWhitepaper}
-        isSubPage={true}
-      />
-
-      <CrisisSection lang={lang} />
-
-      <OnionArchitecture lang={lang} />
-
-      {/* Red-Blue Team Adversarial Attack & Exploitation Playground */}
-      <RedTeamPlayground
-        lang={lang}
-        onRequestWhitepaper={onOpenWhitepaper}
-      />
-
-      {/* Mainstream Privacy Computing Comparison Matrix (FHE vs TEE vs SMPC vs CovarAI) */}
-      <TechComparisonMatrix
-        lang={lang}
-        onRequestDemo={onRequestDemo}
-      />
-
-      {/* 3-Line Code & Developer Quickstart Integration */}
-      <QuickstartIntegration
-        lang={lang}
-        onRequestDemo={onRequestDemo}
-      />
-
-      <DeploymentCTA
-        lang={lang}
-        onOpenWhitepaper={onOpenWhitepaper}
-      />
+        </section>;
+      })}
+      <IntegrationPaths lang={lang} />
+      <DeploymentTopology lang={lang} onRequestDemo={onRequestDemo} />
+      <ProductEvidence lang={lang} />
+      <TechComparisonMatrix lang={lang} onRequestDemo={() => onRequestDemo({ source: 'comparison' })} />
+      <InquiryCTA lang={lang} context={{ source: 'product-overview' }} onRequestDemo={onRequestDemo} />
     </div>
   );
-};
+}

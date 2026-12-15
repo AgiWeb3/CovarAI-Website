@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Sparkles,
   Clock,
-  BookOpen,
 } from 'lucide-react';
 import { PromptSandboxMatrix } from './PromptSandboxMatrix';
 
@@ -83,7 +82,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {t.desc}
           </p>
 
-          {/* Action Buttons: Get Started & Whitepaper Modal Trigger */}
           <div
             data-aos="fade-up"
             data-aos-delay="300"
@@ -98,17 +96,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
 
-            {/* Whitepaper Button - Disabled / Updating State */}
-            <div
-              className="w-full sm:w-auto px-6 py-3.5 rounded-lg bg-zinc-900/60 border border-zinc-800 text-zinc-400 font-medium text-sm sm:text-base flex items-center justify-center gap-2.5 cursor-not-allowed select-none"
-              title={lang === 'en' ? 'Whitepaper is currently being updated for official release' : '技术白皮书正在完善中，后续正式放出'}
-            >
-              <BookOpen className="w-4 h-4 text-zinc-500" />
-              <span>{t.readWhitepaper}</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
-                {lang === 'en' ? 'Updating' : '完善中'}
-              </span>
-            </div>
           </div>
         </div>
 

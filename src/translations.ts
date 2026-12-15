@@ -738,7 +738,7 @@ export const translations = {
         tierOptions: [
           '申请：沙箱 API 评估（需确认适用性）',
           '申请：CIO / CISO 决策简报',
-          '预约：SaaS 云网关 7 天企业 POC 与安全评估',
+          '申请：企业 POC 范围与安全评估',
           '架构评估：私有 VPC / 纯离线一体机方案',
         ],
         submitBtn: '提交业务咨询',
@@ -749,7 +749,6 @@ export const translations = {
       footer: {
         rights: '© 2026 CovarAI Technologies Inc. All Rights Reserved.',
         icp: '沪ICP备17051813号-6',
-        complianceNotice: 'CovarAI 遵循零知识证明、代数协变密码学与国际机密计算联盟 (CCC) 严格标准。',
         links: {
           solutions: '行业方案',
           products: '产品架构',
@@ -1501,7 +1500,7 @@ export const translations = {
         tierOptions: [
           '申請：沙箱 API 評估（需確認適用性）',
           '申請：CIO / CISO 決策簡報',
-          '預約：SaaS 雲網關 7 天企業 POC 與安全評估',
+          '申請：企業 POC 範圍與安全評估',
           '架構評估：私有 VPC / 純離線一體機方案',
         ],
         submitBtn: '提交業務諮詢',
@@ -1512,7 +1511,6 @@ export const translations = {
       footer: {
         rights: '© 2026 CovarAI Technologies Inc. All Rights Reserved.',
         icp: '沪ICP备17051813号-6',
-        complianceNotice: 'CovarAI 遵循零知識證明、代數協變密碼學與國際機密計算聯盟 (CCC) 嚴格標準。',
         links: {
           solutions: '行業方案',
           products: '產品架構',
@@ -2264,7 +2262,7 @@ export const translations = {
         tierOptions: [
           'Request a sandbox API evaluation (subject to availability)',
           'Request the CIO / CISO executive brief',
-          'Book a 7-day SaaS Gateway POC and security evaluation',
+          'Discuss enterprise POC scope and security evaluation',
           'Architecture assessment: Private VPC or offline appliance',
         ],
         submitBtn: 'Submit business inquiry',
@@ -2275,7 +2273,6 @@ export const translations = {
       footer: {
         rights: '© 2026 CovarAI Technologies Inc. All Rights Reserved.',
         icp: '沪ICP备17051813号-6',
-        complianceNotice: 'CovarAI complies with Zero-Knowledge Proofs, Algebraic Covariance Cryptography, and Confidential Computing Consortium (CCC) standards.',
         links: {
           solutions: 'Solutions',
           products: 'Products & Tech',

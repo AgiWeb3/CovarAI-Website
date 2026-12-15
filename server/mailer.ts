@@ -31,6 +31,7 @@ if (smtpConfigured && smtpHost && smtpUser && smtpPassword && smtpFrom && notifi
     host: smtpHost,
     port: Number.parseInt(process.env.SMTP_PORT || '587', 10),
     secure: process.env.SMTP_SECURE === 'true',
+    requireTLS: true,
     auth: { user: smtpUser, pass: smtpPassword },
   });
 }

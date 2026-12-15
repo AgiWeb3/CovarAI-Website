@@ -2,273 +2,37 @@
 <html lang="zh-CN" class="dark scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-    <title>CovarAI — Confidential AI Infrastructure for Regulated Enterprises | 密态计算与智能体安全基础设施</title>
-    
-    <!-- Primary SEO Metadata -->
-    <meta name="description" content="CovarAI 为法律、医疗与金融机构构建零信任密态计算基础设施。突破算力与隐私零和博弈，安全赋能 DeepSeek-V4.1 Flash、Kimi K3.1 Pro (2.8T MoE)、Qwen 3.8 与 Llama 4 Maverick 等最新前沿开源大模型，实现零明文暴露、亚毫秒延迟与 100% 监管合规。" />
-    <meta name="keywords" content="CovarAI, Confidential Computing, Zero-Trust AI, 密态计算, 大模型安全, DeepSeek-V4.1 Flash, Kimi K3.1 Pro, Kimi K3, Qwen 3.8, Llama 4, Llama 4 Maverick, MCP Agent Governance, PII Scrubbing, 隐私计算, 联邦学习, 法律大模型合规, HIPAA AI, 金融量化数据安全, CovarPri, CovarGate, TEE Enclave" />
-    <meta name="author" content="CovarAI Inc." />
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-    <meta name="googlebot" content="index, follow" />
-    <meta name="google-extended" content="index, follow" />
-    <link rel="alternate" type="text/markdown" href="/llms.txt" title="CovarAI LLM Knowledge Base" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CovarAI — 机密推理基础设施</title>
+    <meta name="description" content="CovarAI 以机密推理为核心，连接敏感数据保护、可信执行与 AI / Agent 调用治理，帮助企业将 AI 用于知识检索、文档分析与业务协作。" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#040e08" />
     <meta name="color-scheme" content="dark" />
-
-    <!-- Favicon & Brand Icons -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
-    <link rel="mask-icon" href="/favicon.svg" color="#06b6d4" />
-
-    <!-- Canonical & Alternate Multi-language URLs (Dual-Domain Compatible: covarai.com & www.covarai.com) -->
-    <link rel="canonical" id="canonical-link" href="https://www.covarai.com/" />
-    <link rel="alternate" id="hreflang-default" hreflang="x-default" href="https://www.covarai.com/" />
-    <link rel="alternate" id="hreflang-en" hreflang="en" href="https://www.covarai.com/?lang=en" />
-    <link rel="alternate" id="hreflang-zh" hreflang="zh-Hans" href="https://www.covarai.com/?lang=zh" />
-    <link rel="alternate" id="hreflang-zhtw" hreflang="zh-Hant" href="https://www.covarai.com/?lang=zh-TW" />
-    <link rel="alternate" hreflang="x-default" href="https://covarai.com/" />
-    <link rel="alternate" hreflang="en" href="https://covarai.com/?lang=en" />
-    <link rel="alternate" hreflang="zh-Hans" href="https://covarai.com/?lang=zh" />
-    <link rel="alternate" hreflang="zh-Hant" href="https://covarai.com/?lang=zh-TW" />
-
-    <!-- Open Graph / Facebook -->
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="canonical" href="https://www.covarai.com/zh-cn/" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="CovarAI" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" id="og-url" content="https://www.covarai.com/" />
     <meta property="og:site_name" content="CovarAI" />
-    <meta property="og:title" content="CovarAI — Confidential AI Infrastructure for Regulated Enterprises | 密态计算与智能体安全基础设施" />
-    <meta property="og:description" content="Deploy frontier trillion-parameter AI (DeepSeek-V4.1 Flash, Kimi K3.1 Pro 2.8T MoE, Qwen 3.8, Llama 4 Maverick) with zero cloud leaks, 5.1ms TPOT (<3.5% latency delta), and 100% HIPAA/GDPR/FRE 502 compliance." />
-    <meta property="og:image" id="og-image" content="https://www.covarai.com/og-cover.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="CovarAI Confidential AI Infrastructure" />
-    <meta property="og:locale" content="zh_CN" />
-    <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:locale:alternate" content="zh_TW" />
-
-    <!-- Twitter Card -->
+    <meta property="og:title" content="CovarAI — 机密推理基础设施" />
+    <meta property="og:description" content="以机密推理为核心，让敏感业务用上 AI。" />
+    <meta property="og:url" content="https://www.covarai.com/zh-cn/" />
+    <meta property="og:image" content="https://www.covarai.com/og-cover.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" id="twitter-url" content="https://www.covarai.com/" />
-    <meta name="twitter:title" content="CovarAI — Deploy Frontier AI with Zero Cloud Leaks" />
-    <meta name="twitter:description" content="Zero-Trust Confidential Computing Layer for Regulated Enterprises. Securely run DeepSeek-V4.1 Flash & Kimi K3.1 Pro 2.8T MoE with mathematical privacy." />
-    <meta name="twitter:image" id="twitter-image" content="https://www.covarai.com/og-cover.png" />
-    <meta name="twitter:creator" content="@CovarAI" />
-
-    <!-- Dual-Domain Origin Sync (Automatically adapts Canonical & OG URLs whether accessed via covarai.com or www.covarai.com) -->
-    <script>
-      (function () {
-        try {
-          var host = window.location.hostname;
-          if (host === 'covarai.com' || host === 'www.covarai.com') {
-            var origin = 'https://' + host;
-            var canonical = document.getElementById('canonical-link');
-            if (canonical) canonical.setAttribute('href', origin + '/');
-            var hDef = document.getElementById('hreflang-default');
-            if (hDef) hDef.setAttribute('href', origin + '/');
-            var hEn = document.getElementById('hreflang-en');
-            if (hEn) hEn.setAttribute('href', origin + '/?lang=en');
-            var hZh = document.getElementById('hreflang-zh');
-            if (hZh) hZh.setAttribute('href', origin + '/?lang=zh');
-            var hZhTw = document.getElementById('hreflang-zhtw');
-            if (hZhTw) hZhTw.setAttribute('href', origin + '/?lang=zh-TW');
-            var ogUrl = document.getElementById('og-url');
-            if (ogUrl) ogUrl.setAttribute('content', origin + '/');
-            var ogImg = document.getElementById('og-image');
-            if (ogImg) ogImg.setAttribute('content', origin + '/og-cover.png');
-            var twUrl = document.getElementById('twitter-url');
-            if (twUrl) twUrl.setAttribute('content', origin + '/');
-            var twImg = document.getElementById('twitter-image');
-            if (twImg) twImg.setAttribute('content', origin + '/og-cover.png');
-          }
-        } catch (e) {}
-      })();
-    </script>
-
-    <!-- Mobile & PWA optimization -->
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="CovarAI" />
-
-    <!-- Google Fonts Preconnect -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    
-    <!-- Premium Font Suite: Plus Jakarta Sans + Noto Sans SC + Noto Sans TC + JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+SC:wght@300;400;500;600;700;800;900&family=Noto+Sans+TC:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
-    
-    <!-- AOS.js CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
-
-    <!-- Schema.org JSON-LD Structured Data for Search Engines & Gemini (Dual-Domain: covarai.com & www.covarai.com) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebSite",
-          "@id": "https://www.covarai.com/#website",
-          "url": "https://www.covarai.com/",
-          "sameAs": [
-            "https://covarai.com/",
-            "https://www.covarai.com/"
-          ],
-          "name": "CovarAI — 密态计算与智能体安全基础设施 | Confidential AI Infrastructure",
-          "alternateName": ["CovarAI", "www.covarai.com", "covarai.com", "CovarAI Confidential Computing"],
-          "inLanguage": ["zh-CN", "en-US", "zh-TW"],
-          "publisher": {
-            "@id": "https://www.covarai.com/#organization"
-          }
-        },
-        {
-          "@type": "Organization",
-          "@id": "https://www.covarai.com/#organization",
-          "name": "CovarAI",
-          "url": "https://www.covarai.com/",
-          "sameAs": [
-            "https://covarai.com/",
-            "https://www.covarai.com/"
-          ],
-          "logo": "https://www.covarai.com/logo.svg",
-          "description": "Zero-trust confidential computing infrastructure for regulated enterprises deploying frontier AI models (DeepSeek-V4.1 Flash, Kimi K3.1 Pro 2.8T MoE, Qwen 3.8, Llama 4 Maverick) and autonomous MCP agents.",
-          "knowsAbout": [
-            "Confidential Computing",
-            "Zero-Trust Architecture",
-            "DeepSeek-V4.1 Flash & Kimi K3.1 Pro 2.8T MoE Optimization",
-            "Algebraic Covariance Obfuscation (CovarPri)",
-            "Model Context Protocol (MCP) Governance (CovarGate)",
-            "Attorney-Client Privilege Compliance (FRE 502)",
-            "HIPAA Healthcare AI Compliance"
-          ],
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "contactType": "Enterprise Sales & Architecture Evaluation",
-            "email": "contact@covarai.com",
-            "availableLanguage": ["English", "Chinese"]
-          }
-        },
-        {
-          "@type": "SoftwareApplication",
-          "@id": "https://www.covarai.com/#software",
-          "name": "CovarAI Confidential AI Platform (CovarPri, CovarGate, CovarBox)",
-          "url": "https://www.covarai.com/",
-          "operatingSystem": "Linux, Cloud GPUs, TEE Enclaves (AMD SEV-SNP, Intel TDX, NVIDIA H100/B200)",
-          "applicationCategory": "SecurityApplication",
-          "description": "Enterprise zero-trust confidential computing platform securing LLMs, MoE inference, and agent tool executions with algebraic covariance obfuscation (5.1ms TPOT, 78.5 tokens/s, <3.5% latency overhead).",
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD",
-            "description": "Enterprise POC Evaluation & Architecture Assessment"
-          }
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://www.covarai.com/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "How does CovarAI protect confidential data in cloud AI without FHE performance penalties?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "CovarAI uses CovarPri algebraic covariance obfuscation tailored for Transformer and MoE architectures. Obfuscation matrices natively cancel out during dot-product attention calculation, ensuring public cloud GPUs never see plaintext while achieving 5.1ms TPOT (78.5 tokens/s, <3.5% latency delta) versus FHE's 1000x slowdown."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "How does CovarAI maintain Attorney-Client Privilege under FRE 502 for law firms?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "By applying token perturbation and cryptographic key isolation locally before data ever leaves the firm's perimeter, the cloud vendor never receives decipherable plaintext or trains on client inputs, preserving legal privilege under US Federal Rule of Evidence 502."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Is CovarAI compatible with frontier models like DeepSeek-V4.1 Flash, Kimi K3.1 Pro (2.8T MoE), Qwen 3.8, and Llama 4 Maverick?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes, CovarAI provides both a SaaS Confidential Gateway proxy (CovarGate), an algebraic confidential inference engine (CovarPri), and a turnkey hardware Appliance (CovarBox). It seamlessly secures DeepSeek-V4.1 Flash, Kimi K3.1 Pro (2.8T MoE), Qwen 3.8, Llama 4 Maverick, and closed-source commercial APIs."
-              }
-            }
-          ]
-        }
-      ]
-    }
-    </script>
+    <meta name="twitter:title" content="CovarAI — 机密推理基础设施" />
+    <meta name="twitter:description" content="以机密推理为核心，让敏感业务用上 AI。" />
+    <meta name="twitter:url" content="https://www.covarai.com/zh-cn/" />
+    <meta name="twitter:image" content="https://www.covarai.com/og-cover.png" />
   </head>
-  <body class="bg-black text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-300 antialiased overflow-x-hidden">
-    <!-- Pre-rendered Semantic Content inside #root for Gemini, Google-Extended, and non-JS AI Web Fetchers. React automatically mounts over this node on client boot. -->
+  <body style="background:#040e08;color:#f2f5f3">
     <div id="root">
-      <main style="max-width: 960px; margin: 0 auto; padding: 48px 24px; font-family: system-ui, -apple-system, sans-serif; color: #f1f5f9; background: #040e08;">
-        <header>
-          <h1>CovarAI — 敏感数据在内网化为数学密态，云端与厂商均无法窥见一字明文 | Turn Sensitive Data into Math Ciphertext Locally. Zero Plaintext in the Cloud.</h1>
-          <p>
-            CovarAI 是面向金融、律所与医疗健康的零知识大模型安全网关。免除数千万自建 GPU 机房投入，企业敏感数据在内网先完成“本地敏感实体剥离与不可逆代数加密”后再发往云端推理，回传内网毫秒级无损还原——无论租用云端算力运行
-            <strong>DeepSeek-V4.1 Flash</strong>、<strong>Kimi K3.1 Pro (2.8T MoE)</strong>、<strong>Qwen 3.8</strong>、<strong>Llama 4 Maverick</strong>，还是安全代理 <strong>OpenAI / Claude</strong>
-            商业接口，<strong>公有云厂商与 CovarAI 官方均无权、无法解密客户的任何数据（零知识厂商承诺）</strong>。
-          </p>
-        </header>
-
-        <section>
-          <h2>给 CIO 与 CSO 的四大确定性指标 (Executive Value Pillars)</h2>
-          <ul>
-            <li><strong>0 字符云端与厂商明文暴露 (Zero-Knowledge Vendor Guarantee)</strong>：加解密主密钥 100% 由客户本地内网 KMS/HSM 独占，云厂商与 CovarAI 官方均无法解密；全面支持客户安全红队盲测逆向挑战 (BYO-RedTeam)。</li>
-            <li><strong>-70%+ 算力总成本直降 (70%+ Lower Compute TCO)</strong>：免除千万级 GPU 硬件采购与重资产机房建设，按需安全租用云端弹性算力。</li>
-            <li><strong>3 行代码、10 分钟无感接入 (3-Line Code Drop-In Proxy)</strong>：100% 兼容 OpenAI SDK 接口标准，现有业务系统 0 重构。</li>
-            <li><strong>&lt; 3.5% 无感延迟与原生精度 (Native Model Accuracy)</strong>：实测单字生成延迟 (TPOT) 仅 5.1 ms，比传统全同态加密 (FHE) 快 1000 倍，完整保留千亿参数旗舰大模型 99.94% 原生推理精度。</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>一个核心密态安全网关，三种企业级交付形态 (1 Core Gateway · 3 Delivery Modes)</h2>
-          <article>
-            <h3>1. SaaS 云网关版 (10 分钟 / 3 行代码极速接入)</h3>
-            <p>
-              在企业内网部署极轻量客户端代理，数据在本地加密成不可逆数学乱码后直接调用公有云旗舰大模型，密钥死死锁在企业本地。
-            </p>
-          </article>
-          <article>
-            <h3>2. 私有 VPC 专网软件授权版 (金融专线独立部署)</h3>
-            <p>
-              以纯软件 License 形态部署于客户自有 VPC 或金融云专线隔离区，结合硬件安全飞地 (TEE) 与企业本地加密机 (HSM)，满足严苛金融监管。
-            </p>
-          </article>
-          <article>
-            <h3>3. 软硬一体机交付版 (100% 纯离线物理不出机房)</h3>
-            <p>
-              开箱即用的 4U/8U 软硬一体机柜，出厂预装密态推理引擎与防篡改硬件飞地，支持 100% 拔掉外网线纯离线运行，数据与模型权重永不出机房。
-            </p>
-          </article>
-        </section>
-
-        <section>
-          <h2>垂直行业解决方案 (Regulated Industry Verticals)</h2>
-          <ul>
-            <li><strong>法律与跨境并购 (Legal &amp; M&amp;A — FRE 502 Privilege Protection)</strong>：在尽职调查、合同审阅与跨境仲裁中防止客户机密流入第三方云端，严格保全美国联邦证据规则 FRE 502 律师-客户特权。</li>
-            <li><strong>医疗健康与生物医药 (Healthcare &amp; Life Sciences — HIPAA Compliance)</strong>：本地实时剥离电子病历 (EHR)、基因组学数据与三期临床试验中的 18 类 PHI 个人健康标识，100% 符合 HIPAA 与 GDPR 规范。</li>
-            <li><strong>金融资管与量化私募 (Quantitative Finance &amp; Hedge Funds — Alpha Protection)</strong>：全方位加密保护专有 Alpha 因子、另类数据、投委会纪要与高频交易策略，防止公有云侧信道窥探与策略抢跑。</li>
-          </ul>
-        </section>
-
-        <footer>
-          <p>Contact CovarAI Enterprise Architecture Team: <a href="mailto:contact@covarai.com">contact@covarai.com</a> | <a href="/llms.txt">LLMs Context (/llms.txt)</a></p>
-        </footer>
+      <main style="max-width:960px;margin:auto;padding:48px 24px;font-family:system-ui,sans-serif">
+        <h1>以机密推理为核心，让敏感业务用上 AI。</h1>
+        <p>CovarAI 连接敏感数据保护、可信执行与 AI / Agent 调用治理，帮助企业将 AI 用于知识检索、文档分析与业务协作。</p>
+        <p>CovarPri 保护推理数据，EnclaveX 建立可信执行环境，CovarGate 治理调用与动作，CovarTeam 支持上线评测。</p>
+        <nav><a href="/zh-cn/products/">产品</a> · <a href="/zh-cn/solutions/legal/">法律与法务</a> · <a href="/zh-cn/solutions/healthcare/">医疗与生命科学</a> · <a href="/zh-cn/solutions/finance/">金融与资产管理</a></nav>
+        <p><a href="mailto:contact@covarai.com">contact@covarai.com</a></p>
       </main>
     </div>
-    <!-- AOS.js Library -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-      window.addEventListener('DOMContentLoaded', () => {
-        if (window.AOS) {
-          window.AOS.init({
-            duration: 800,
-            once: true,
-            easing: 'ease-out-cubic',
-            offset: 50,
-          });
-        }
-      });
-    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

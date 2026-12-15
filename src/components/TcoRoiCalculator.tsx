@@ -1,688 +1,190 @@
-import React, { useState, useMemo } from 'react';
-import {
-  Calculator,
-  TrendingDown,
-  DollarSign,
-  Zap,
-  Server,
-  Cloud,
-  ShieldCheck,
-  Clock,
-  Sparkles,
-  ArrowRight,
-  CheckCircle2,
-  AlertTriangle,
-  Leaf,
-  Layers,
-  FileSpreadsheet,
-  Cpu,
-  Settings2,
-  HardDrive,
-  Users,
-  Activity,
-  Award,
-} from 'lucide-react';
-import { Language } from '../types';
+import React, { useState } from 'react';
+import { ArrowRight, Download } from 'lucide-react';
+import type { Language } from '../types';
+import type { InquiryContext } from '../utils/inquiry';
+import { calculateTco, tcoFields, tcoLimits, validTcoValue, type TcoField, type TcoInputs } from '../utils/tco';
 
-interface TcoRoiCalculatorProps {
-  lang: Language;
-  onRequestDemo?: (details?: string) => void;
+interface TcoCopy {
+  tag: string; title: string; description: string; currency: string; horizon: string; year: string;
+  fields: Record<TcoField, string>; private: string; covar: string; total: string; fixed: string; usage: string;
+  less: string; more: string; same: string; empty: string; crossing: string; noCrossing: string; above: string;
+  tokens: string; error: string; export: string; action: string; formula: string; currencyChanged: string; identical: string; outsideRange: string;
 }
 
-type ModelType = 'deepseek_v4_flash' | 'kimi_k3' | 'qwen_38' | 'llama_4';
-type TimeHorizon = '1' | '3' | '5';
-type CurrencyType = 'USD' | 'CNY';
+export const tcoCopy: Record<Language, TcoCopy> = {
+  'zh-CN': {
+    tag: 'TCO · 企业 AI 成本决策', title: '用您的预算，算清机密推理的投入。',
+    description: '填入采购预算、运营投入与服务报价，比较自建推理与 CovarAI 接入的总拥有成本。全部金额按所选币种输入，测算在您的浏览器中完成。',
+    currency: '币种', horizon: '评估周期', year: '年',
+    fields: { monthlyTokens: '每月调用量（百万 Token）', privateSetup: '硬件与建设一次性投入', privateMonthly: '每月固定费用（运维、电力、软件）', privateRate: '每百万 Token 额外推理变动成本', covarSetup: '接入与实施一次性投入', covarMonthly: '每月服务与运维固定费用', covarRate: '每百万 Token 推理与保护费用' },
+    private: '自建推理', covar: 'CovarAI 接入', total: '总拥有成本', fixed: '建设与固定费用', usage: '用量费用',
+    less: '预计减少支出', more: '预计增加支出', same: '两条路径成本相同', empty: '填入两条路径的成本，开始比较。',
+    crossing: '成本相等时的月调用量', noCrossing: '当前成本曲线在非负用量下没有交点。', above: '超过此用量，成本更低的路径：',
+    tokens: '百万 Token / 月', error: '请为所有输入填写范围内的非负数；输入上限显示在对应字段下方。',
+    export: '下载测算结果', action: '讨论我的成本与接入方案', formula: '总成本 = 一次性投入 + 月数 ×（每月固定费用 + 月调用量 × 单位推理费用）',
+    currencyChanged: '币种已切换，金额已清零。请填写对应币种的预算与报价。',
+    identical: '在所有调用量下，两条路径的总成本均相同。',
+    outsideRange: '交点超出当前可输入的月调用量范围。',
+  },
+  'zh-TW': {
+    tag: 'TCO · 企業 AI 成本決策', title: '用您的預算，算清機密推理的投入。',
+    description: '填入採購預算、營運投入與服務報價，比較自建推理與 CovarAI 整合的總擁有成本。全部金額按所選幣種輸入，測算在您的瀏覽器中完成。',
+    currency: '幣種', horizon: '評估週期', year: '年',
+    fields: { monthlyTokens: '每月呼叫量（百萬 Token）', privateSetup: '硬體與建置一次性投入', privateMonthly: '每月固定費用（維運、電力、軟體）', privateRate: '每百萬 Token 額外推理變動成本', covarSetup: '整合與實施一次性投入', covarMonthly: '每月服務與維運固定費用', covarRate: '每百萬 Token 推理與保護費用' },
+    private: '自建推理', covar: 'CovarAI 整合', total: '總擁有成本', fixed: '建置與固定費用', usage: '用量費用',
+    less: '預計減少支出', more: '預計增加支出', same: '兩條路徑成本相同', empty: '填入兩條路徑的成本，開始比較。',
+    crossing: '成本相等時的月呼叫量', noCrossing: '目前成本曲線在非負用量下沒有交點。', above: '超過此用量，成本更低的路徑：',
+    tokens: '百萬 Token / 月', error: '請為所有輸入填寫範圍內的非負數；輸入上限顯示在對應欄位下方。',
+    export: '下載測算結果', action: '討論我的成本與整合方案', formula: '總成本 = 一次性投入 + 月數 ×（每月固定費用 + 月呼叫量 × 單位推理費用）',
+    currencyChanged: '幣種已切換，金額已歸零。請填寫對應幣種的預算與報價。',
+    identical: '在所有呼叫量下，兩條路徑的總成本均相同。',
+    outsideRange: '交點超出目前可輸入的月呼叫量範圍。',
+  },
+  en: {
+    tag: 'TCO · Enterprise AI cost decisions', title: 'Put your confidential inference investment into numbers.',
+    description: 'Enter procurement budgets, operating costs and service quotes to compare self-hosted inference with CovarAI integration. Enter all amounts in the selected currency. Calculations stay in your browser.',
+    currency: 'Currency', horizon: 'Evaluation period', year: 'years',
+    fields: { monthlyTokens: 'Monthly volume (million tokens)', privateSetup: 'One-time hardware and setup', privateMonthly: 'Monthly fixed operations, power and software', privateRate: 'Additional variable inference cost per million tokens', covarSetup: 'One-time integration and implementation', covarMonthly: 'Monthly fixed service and operations', covarRate: 'Inference and protection cost per million tokens' },
+    private: 'Self-hosted inference', covar: 'CovarAI integration', total: 'Total cost of ownership', fixed: 'Setup and fixed costs', usage: 'Usage costs',
+    less: 'Projected cost reduction', more: 'Projected cost increase', same: 'Both paths have the same cost', empty: 'Enter the costs of both paths to start comparing.',
+    crossing: 'Monthly volume at equal cost', noCrossing: 'These cost curves do not cross at a non-negative volume.', above: 'Lower-cost path above this volume:',
+    tokens: 'million tokens / month', error: 'Enter a non-negative number within the displayed limit for every field.',
+    export: 'Download calculation', action: 'Discuss my costs and integration', formula: 'Total cost = setup + months × (monthly fixed costs + monthly volume × unit inference cost)',
+    currencyChanged: 'Currency changed and monetary inputs reset. Enter budgets and quotes in the new currency.',
+    identical: 'Both paths cost the same at every volume.',
+    outsideRange: 'The intersection lies beyond the supported monthly volume range.',
+  },
+};
 
-export const TcoRoiCalculator: React.FC<TcoRoiCalculatorProps> = ({
-  lang,
-  onRequestDemo,
-}) => {
-  // Input States
-  const [modelType, setModelType] = useState<ModelType>('deepseek_v4_flash');
-  const [dailyTokensM, setDailyTokensM] = useState<number>(100); // 10M to 1000M tokens/day
-  const [timeHorizon, setTimeHorizon] = useState<TimeHorizon>('3');
-  const [currency, setCurrency] = useState<CurrencyType>('USD');
-  const [isCopied, setIsCopied] = useState(false);
+const initialValues: Record<TcoField, string> = {
+  monthlyTokens: '100', privateSetup: '0', privateMonthly: '0', privateRate: '0',
+  covarSetup: '0', covarMonthly: '0', covarRate: '0',
+};
 
-  // Advanced custom sliders
-  const [showAdvanced, setShowAdvanced] = useState(false);
-  const [customPue, setCustomPue] = useState<number>(1.35); // 1.15 to 1.8
-  const [customOpsTeamSize, setCustomOpsTeamSize] = useState<number>(3); // 1 to 6 engineers
-
-  // Currency Exchange Rate USD to CNY (~7.25)
-  const rate = currency === 'CNY' ? 7.25 : 1.0;
-
-  // Model Specs & Baseline Costs (Top Frontier Models: DeepSeek-V4.1 Flash, Kimi K3.1 Pro, Qwen 3.8, Llama 4 Maverick)
-  const modelData: Record<
-    ModelType,
-    {
-      name: string;
-      archBadge: string;
-      gpuNeeded: string;
-      gpuCount: number;
-      serverHardwareCapexUSD: number;
-      baseSysadminOpexPerEngUSD: number;
-      basePowerPueOpexUSD: number;
-      publicCloudTokenCostPerMUSD: number;
-      covarPriLicensePerMUSD: number;
-      tag: string;
-      isMoE: boolean;
-    }
-  > = {
-    deepseek_v4_flash: {
-      name: 'DeepSeek-V4.1 Flash (MoE · Extreme Throughput)',
-      archBadge:
-        lang === 'en'
-          ? 'Next-Gen Flash MoE · MLA v2 Attention · 1M Context'
-          : lang === 'zh-TW'
-          ? '次世代 Flash MoE · MLA v2 極速注意力 · 100萬上下文'
-          : '次世代 Flash MoE · MLA v2 极速注意力 · 100万上下文',
-      gpuNeeded:
-        lang === 'en'
-          ? '4x 8-GPU Pods (32x NVIDIA H800/H20/H100 + InfiniBand)'
-          : lang === 'zh-TW'
-          ? '4組 8卡機櫃 (32x NVIDIA H800/H20/H100 + InfiniBand)'
-          : '4组 8卡机柜 (32x NVIDIA H800/H20/H100 + InfiniBand)',
-      gpuCount: 32,
-      serverHardwareCapexUSD: 980000,
-      baseSysadminOpexPerEngUSD: 110000,
-      basePowerPueOpexUSD: 88000,
-      publicCloudTokenCostPerMUSD: 0.05,
-      covarPriLicensePerMUSD: 0.015,
-      tag: 'DeepSeek-V4.1 Flash',
-      isMoE: true,
-    },
-    kimi_k3: {
-      name: 'Kimi K3.1 Pro (Moonshot AI · 2.8T MoE · KDA)',
-      archBadge:
-        lang === 'en'
-          ? '2.8T MoE · Kimi Delta Attention (KDA) · 2M Context'
-          : lang === 'zh-TW'
-          ? '2.8T MoE · KDA 增量注意力 · 200萬上下文 SOTA'
-          : '2.8T MoE · KDA 增量注意力 · 200万上下文 SOTA',
-      gpuNeeded:
-        lang === 'en'
-          ? '8x 8-GPU Pods (64x NVIDIA H100 SXM5 80GB + InfiniBand)'
-          : lang === 'zh-TW'
-          ? '8組 8卡機櫃 (64x NVIDIA H100 SXM5 80GB + InfiniBand)'
-          : '8组 8卡机柜 (64x NVIDIA H100 SXM5 80GB + InfiniBand)',
-      gpuCount: 64,
-      serverHardwareCapexUSD: 1950000,
-      baseSysadminOpexPerEngUSD: 125000,
-      basePowerPueOpexUSD: 175000,
-      publicCloudTokenCostPerMUSD: 0.12,
-      covarPriLicensePerMUSD: 0.035,
-      tag: 'Kimi K3.1 Pro',
-      isMoE: true,
-    },
-    qwen_38: {
-      name: 'Qwen 3.8 (Alibaba · Multi-Tier Reasoning · Flash-Next)',
-      archBadge:
-        lang === 'en'
-          ? 'Flagship Qwen 3.8 · Configurable Reasoning Effort · CoWork SOTA'
-          : lang === 'zh-TW'
-          ? '旗艦 Qwen 3.8 · 可調推理深度 · CoWorkBench 頂級基準'
-          : '旗舰 Qwen 3.8 · 可调推理深度 · CoWorkBench 顶级基准',
-      gpuNeeded:
-        lang === 'en'
-          ? '4x 8-GPU Pods (32x NVIDIA H100/A100 80GB)'
-          : lang === 'zh-TW'
-          ? '4組 8卡機櫃 (32x NVIDIA H100/A100 80GB)'
-          : '4组 8卡机柜 (32x NVIDIA H100/A100 80GB)',
-      gpuCount: 32,
-      serverHardwareCapexUSD: 920000,
-      baseSysadminOpexPerEngUSD: 100000,
-      basePowerPueOpexUSD: 82000,
-      publicCloudTokenCostPerMUSD: 0.06,
-      covarPriLicensePerMUSD: 0.018,
-      tag: 'Qwen 3.8 Flash-Next',
-      isMoE: true,
-    },
-    llama_4: {
-      name: 'Llama 4 Maverick (Meta AI · 128-Expert Native MoE)',
-      archBadge:
-        lang === 'en'
-          ? '128-Expert Native MoE · 10M Token Window · Multimodal'
-          : lang === 'zh-TW'
-          ? '128 路由專家 MoE · 1000萬超長窗口 · 原生多模態'
-          : '128 路由专家 MoE · 1000万超长窗口 · 原生多模态',
-      gpuNeeded:
-        lang === 'en'
-          ? '6x 8-GPU Pods (48x NVIDIA H100 SXM5 80GB)'
-          : lang === 'zh-TW'
-          ? '6組 8卡機櫃 (48x NVIDIA H100 SXM5 80GB)'
-          : '6组 8卡机柜 (48x NVIDIA H100 SXM5 80GB)',
-      gpuCount: 48,
-      serverHardwareCapexUSD: 1450000,
-      baseSysadminOpexPerEngUSD: 115000,
-      basePowerPueOpexUSD: 135000,
-      publicCloudTokenCostPerMUSD: 0.08,
-      covarPriLicensePerMUSD: 0.025,
-      tag: 'Llama 4 Maverick',
-      isMoE: true,
-    },
+export function TcoRoiCalculator({ lang, onRequestDemo }: { lang: Language; onRequestDemo: (context?: InquiryContext) => void }) {
+  const t = tcoCopy[lang];
+  const [values, setValues] = useState(initialValues);
+  const [years, setYears] = useState<TcoInputs['years']>(3);
+  const [currency, setCurrency] = useState<'CNY' | 'USD'>('CNY');
+  const [currencyChanged, setCurrencyChanged] = useState(false);
+  const locale = lang === 'en' ? 'en-US' : lang;
+  const money = (value: number) => new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
+  const number = (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
+  const horizon = (value: number) => `${value} ${lang === 'en' && value === 1 ? 'year' : t.year}`;
+  const invalid = (field: TcoField) => !values[field].trim() || !validTcoValue(field, Number(values[field]));
+  const isValid = tcoFields.every(field => !invalid(field));
+  const result = isValid ? calculateTco({
+    years, monthlyTokens: Number(values.monthlyTokens),
+    privateSetup: Number(values.privateSetup), privateMonthly: Number(values.privateMonthly), privateRate: Number(values.privateRate),
+    covarSetup: Number(values.covarSetup), covarMonthly: Number(values.covarMonthly), covarRate: Number(values.covarRate),
+  }) : null;
+  const hasCosts = result !== null && (result.privateTotal > 0 || result.covarTotal > 0);
+  const differenceLabel = result && result.savings > 0 ? t.less : result && result.savings < 0 ? t.more : t.same;
+  const crossingDescription = result?.equalAtAllVolumes ? t.identical : result?.breakEvenOutsideRange ? t.outsideRange : t.noCrossing;
+  const input = (field: TcoField) => <label key={field} htmlFor={`tco-${field}`} className="block min-w-0 text-sm text-gray-200">
+    {t.fields[field]}
+    <input id={`tco-${field}`} type="number" inputMode="decimal" min="0" max={tcoLimits[field]} step="any" required
+      value={values[field]} aria-invalid={invalid(field)} aria-describedby={invalid(field) ? `tco-error tco-limit-${field}` : undefined}
+      onChange={event => setValues(previous => ({ ...previous, [field]: event.target.value }))}
+      className="mt-2 block w-full min-h-12 rounded-xl border border-[#4ee48b]/30 bg-[#020a05] px-3 py-2 text-base text-white focus:outline-2 focus:outline-[#80f2b0]" />
+    {invalid(field) && <span id={`tco-limit-${field}`} className="mt-2 block text-[#ffc5a3]">0 – {number(tcoLimits[field])}</span>}
+  </label>;
+  const download = () => {
+    if (!result) return;
+    const text = [
+      `CovarAI — ${t.total}`, `${t.currency}: ${currency}`, `${t.horizon}: ${horizon(years)}`,
+      ...tcoFields.map(field => `${t.fields[field]}: ${values[field]}`),
+      `${t.private}: ${money(result.privateTotal)}`, `${t.covar}: ${money(result.covarTotal)}`,
+      `${differenceLabel}: ${money(Math.abs(result.savings))}`,
+      result.savingsPercent === null ? '' : `${number(Math.abs(result.savingsPercent))}%`,
+      result.breakEvenTokens === null ? crossingDescription : `${t.crossing}: ${number(result.breakEvenTokens)} ${t.tokens}\n${t.above} ${result.covarCheaperAbove ? t.covar : t.private}`,
+      t.formula,
+    ].filter(Boolean).join('\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `CovarAI-TCO-${lang}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-
-  const years = parseInt(timeHorizon, 10);
-  const currentModel = modelData[modelType];
-
-  // Calculations
-  const calculations = useMemo(() => {
-    const annualTokensM = dailyTokensM * 365;
-    const totalTokensM = annualTokensM * years;
-
-    // 1. Private On-Premise Cluster Total Cost
-    const hardwareCapex = currentModel.serverHardwareCapexUSD * rate;
-    const opsStaffAnnual = currentModel.baseSysadminOpexPerEngUSD * customOpsTeamSize * rate;
-    const opsStaffTotal = opsStaffAnnual * years;
-
-    const powerPueFactor = customPue / 1.35;
-    const powerAnnual = currentModel.basePowerPueOpexUSD * powerPueFactor * rate;
-    const powerTotal = powerAnnual * years;
-
-    const depreciationAndMaintTotal = hardwareCapex * 0.15 * years; // 15% annual maintenance/depreciation
-    const privateTotalCost =
-      hardwareCapex +
-      opsStaffTotal +
-      powerTotal +
-      depreciationAndMaintTotal;
-
-    // 2. CovarAI Sovereign Confidential Cloud Total Cost
-    const tokenPrice = currentModel.publicCloudTokenCostPerMUSD * rate;
-    const licensePrice = currentModel.covarPriLicensePerMUSD * rate;
-
-    const cloudComputeCost = totalTokensM * tokenPrice;
-    const covarPriSoftwareLicense = totalTokensM * licensePrice;
-    const sovereignEdgeGatewayCost = 25000 * rate * years; // local edge proxy appliance maintenance
-
-    const covarTotalCost =
-      cloudComputeCost +
-      covarPriSoftwareLicense +
-      sovereignEdgeGatewayCost;
-
-    // 3. Delta & ROI metrics
-    const totalSavings = Math.max(0, privateTotalCost - covarTotalCost);
-    const savingsPercent = Math.round((totalSavings / privateTotalCost) * 100);
-
-    const carbonFactor =
-      modelType === 'deepseek_v4_flash'
-        ? 1.4
-        : modelType === 'kimi_k3'
-        ? 2.2
-        : modelType === 'llama_4'
-        ? 1.8
-        : 1.2;
-    const carbonSavedTons = Math.round(dailyTokensM * 365 * years * 0.00042 * carbonFactor * (customPue / 1.35));
-
-    const daysToDeployPrivate =
-      modelType === 'deepseek_v4_flash'
-        ? 120
-        : modelType === 'kimi_k3'
-        ? 180
-        : modelType === 'llama_4'
-        ? 150
-        : 100;
-    const daysToDeployCovar = 1;
-
-    // Per-Token Cost comparison (Cost per 1M tokens equivalent)
-    const privateCostPerM = privateTotalCost / totalTokensM;
-    const covarCostPerM = covarTotalCost / totalTokensM;
-
-    return {
-      totalTokensM,
-      privateTotalCost,
-      hardwareCapex,
-      opsStaffTotal,
-      powerTotal,
-      depreciationAndMaintTotal,
-      privateOpexTotal: opsStaffTotal + powerTotal + depreciationAndMaintTotal,
-      covarTotalCost,
-      cloudComputeCost,
-      covarPriSoftwareLicense,
-      sovereignEdgeGatewayCost,
-      totalSavings,
-      savingsPercent,
-      carbonSavedTons,
-      daysToDeployPrivate,
-      daysToDeployCovar,
-      privateCostPerM,
-      covarCostPerM,
-    };
-  }, [
-    dailyTokensM,
-    modelType,
-    years,
-    currentModel,
-    rate,
-    customPue,
-    customOpsTeamSize,
-  ]);
-
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currency === 'CNY' ? 'CNY' : 'USD',
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
-
-  const handleCopySummary = () => {
-    const sym = currency === 'CNY' ? '¥' : '$';
-    const summaryText = `[CovarAI Enterprise TCO Audit Report]
-Model Architecture: ${currentModel.name} (${currentModel.gpuCount}x GPU Pods)
-Daily Token Throughput: ${dailyTokensM}M Tokens/Day | Evaluation Horizon: ${years} Years
-Currency: ${currency} | PUE: ${customPue} | Ops Team: ${customOpsTeamSize} Engineers
---------------------------------------------------
-1. Traditional Private Cluster TCO: ${formatCurrency(calculations.privateTotalCost)}
-   - Hardware CapEx: ${formatCurrency(calculations.hardwareCapex)}
-   - MLOps Staffing OpEx: ${formatCurrency(calculations.opsStaffTotal)}
-   - Power / Cooling PUE OpEx: ${formatCurrency(calculations.powerTotal)}
-   - Depreciation & Maint: ${formatCurrency(calculations.depreciationAndMaintTotal)}
-   - Equivalent Cost per 1M Tokens: ${sym}${calculations.privateCostPerM.toFixed(3)}
-   - Deployment Lead Time: ${calculations.daysToDeployPrivate} Days
-
-2. CovarAI Sovereign Confidential Cloud TCO: ${formatCurrency(calculations.covarTotalCost)}
-   - Hardware CapEx: ${sym}0.00 (Zero Upfront)
-   - Public Cloud Confidential GPU Compute: ${formatCurrency(calculations.cloudComputeCost)}
-   - CovarPri Obfuscation License: ${formatCurrency(calculations.covarPriSoftwareLicense)}
-   - Sovereign Edge Gateway: ${formatCurrency(calculations.sovereignEdgeGatewayCost)}
-   - Equivalent Cost per 1M Tokens: ${sym}${calculations.covarCostPerM.toFixed(3)}
-   - Deployment Lead Time: 1 Day (Instant Docker Container)
---------------------------------------------------
->>> NET COST SAVINGS: ${formatCurrency(calculations.totalSavings)} (-${calculations.savingsPercent}%)
->>> Carbon Footprint Abatement: ~${calculations.carbonSavedTons} Tons CO2
->>> Legal / Privilege Violation Liability: $0.00 (Zero-Plaintext Exemption Guarantee)`;
-
-    navigator.clipboard?.writeText(summaryText);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2500);
-  };
-
-  return (
-    <div id="tco-calculator" className="relative p-6 sm:p-10 rounded-3xl bg-gradient-to-b from-slate-900/95 via-slate-950 to-black border border-white/10 glow-cyan">
-      {/* Header Badge & Currency Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-white/10">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 text-xs font-mono mb-2">
-            <Calculator className="w-3.5 h-3.5 text-cyan-400" />
-            <span>{lang === 'en' ? 'ENTERPRISE TCO & ROI SIMULATOR' : lang === 'zh-TW' ? '企業 TCO 成本與算力收益全景測算器' : '企业 TCO 成本与算力收益全景测算器'}</span>
-          </div>
-          <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            {lang === 'en'
-              ? 'Private On-Premise Cluster vs. CovarAI Sovereign Cloud'
-              : lang === 'zh-TW'
-              ? '傳統本地私有化集群 vs CovarAI 零明文主權雲'
-              : '传统本地私有化集群 vs CovarAI 零明文主权云'}
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            {lang === 'en'
-              ? 'Comprehensive breakdown of CapEx, MLOps payroll, PUE cooling, maintenance, and unit token economics.'
-              : lang === 'zh-TW'
-              ? '全面量化數億級 Token 吞吐下，重資產硬體採購、專業維運團隊薪酬、機房能耗與零信任彈性算力的總擁有成本差距。'
-              : '全面量化数亿级 Token 吞吐下，重资产硬件采购、专业运维团队薪酬、机房能耗与零信任弹性算力的总拥有成本差距。'}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Currency Toggle */}
-          <div className="flex rounded-xl bg-slate-900 border border-slate-800 p-1">
-            <button
-              onClick={() => setCurrency('USD')}
-              className={`px-2.5 py-1 text-xs font-mono rounded-lg transition-colors cursor-pointer ${
-                currency === 'USD' ? 'bg-cyan-500 text-black font-bold' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              USD ($)
-            </button>
-            <button
-              onClick={() => setCurrency('CNY')}
-              className={`px-2.5 py-1 text-xs font-mono rounded-lg transition-colors cursor-pointer ${
-                currency === 'CNY' ? 'bg-cyan-500 text-black font-bold' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              CNY (¥)
-            </button>
-          </div>
-
-          <button
-            onClick={handleCopySummary}
-            className="px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="Export TCO Assessment"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-cyan-400" />
-            <span>{isCopied ? (lang === 'en' ? 'COPIED!' : lang === 'zh-TW' ? '已複製測算表' : '已复制测算表') : (lang === 'en' ? 'Export Summary' : lang === 'zh-TW' ? '導出測算數據' : '导出测算数据')}</span>
-          </button>
-        </div>
+  return <section id="tco" aria-labelledby="tco-title" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 scroll-mt-24">
+    <p className="brand-eyebrow text-sm font-medium">{t.tag}</p>
+    <h2 id="tco-title" className="mt-3 max-w-4xl text-2xl sm:text-3xl font-bold text-white">{t.title}</h2>
+    <p className="mt-4 max-w-3xl text-gray-300 leading-relaxed">{t.description}</p>
+    <div className="mt-7 rounded-3xl border border-[#4ee48b]/30 bg-[#061c0e]/70 p-5 sm:p-8">
+      <div className="grid sm:grid-cols-3 gap-5">
+        {input('monthlyTokens')}
+        <label htmlFor="tco-years" className="text-sm text-gray-200">{t.horizon}
+          <select id="tco-years" value={years} onChange={event => {
+            const value = Number(event.target.value);
+            if (value !== 1 && value !== 3 && value !== 5) throw new RangeError('Unsupported TCO horizon.');
+            setYears(value);
+          }} className="mt-2 block w-full min-h-12 rounded-xl border border-[#4ee48b]/30 bg-[#020a05] px-3 text-base text-white">
+            {[1, 3, 5].map(year => <option key={year} value={year}>{horizon(year)}</option>)}
+          </select>
+        </label>
+        <label htmlFor="tco-currency" className="text-sm text-gray-200">{t.currency}
+          <select id="tco-currency" value={currency} onChange={event => {
+            const value = event.target.value;
+            if (value !== 'USD' && value !== 'CNY') throw new RangeError('Unsupported TCO currency.');
+            setCurrency(value);
+            setValues(previous => ({ ...initialValues, monthlyTokens: previous.monthlyTokens }));
+            setCurrencyChanged(true);
+          }} className="mt-2 block w-full min-h-12 rounded-xl border border-[#4ee48b]/30 bg-[#020a05] px-3 text-base text-white">
+            <option value="CNY">CNY</option><option value="USD">USD</option>
+          </select>
+        </label>
       </div>
-
-      {/* Main Interactive Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* Left Column: Interactive Parameters (5 cols) */}
-        <div className="lg:col-span-5 space-y-6">
-          
-          {/* Parameter 1: Model Architecture */}
-          <div>
-            <label className="text-xs font-mono text-cyan-400 block mb-2.5 font-bold uppercase tracking-wider flex items-center gap-2">
-              <Layers className="w-4 h-4" />
-              <span>1. {lang === 'en' ? 'Target Model Architecture' : lang === 'zh-TW' ? '目標大模型基座架構' : '目标大模型基座架构'}</span>
-            </label>
-            <div className="space-y-2.5">
-              {(Object.keys(modelData) as ModelType[]).map((key) => {
-                const item = modelData[key];
-                const isSelected = modelType === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setModelType(key)}
-                    className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                      isSelected
-                        ? 'bg-cyan-950/40 border-cyan-500 text-white shadow-md glow-cyan'
-                        : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
-                    }`}
-                  >
-                    <div>
-                      <div className="text-xs font-bold text-white flex items-center gap-2 flex-wrap">
-                        <span>{item.name}</span>
-                        {item.isMoE && (
-                          <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-purple-950/80 text-purple-300 border border-purple-800/80">
-                            MoE
-                          </span>
-                        )}
-                        {isSelected && <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />}
-                      </div>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] font-mono text-cyan-300/80">
-                          {item.archBadge}
-                        </span>
-                        <span className="text-[10px] text-slate-500 hidden sm:inline">•</span>
-                        <span className="text-[10px] font-mono text-slate-400 hidden sm:inline">
-                          {item.gpuNeeded}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="self-start sm:self-center text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800/90 text-cyan-300 border border-slate-700/80 whitespace-nowrap">
-                      {item.tag}
-                    </span>
-                  </button>
-                );
-              })}
+      {currencyChanged && <p role="status" className="mt-4 text-sm text-gray-200">{t.currencyChanged}</p>}
+      <div className="mt-7 grid md:grid-cols-2 gap-6">
+        {([
+          { id: 'private', title: t.private, fields: ['privateSetup', 'privateMonthly', 'privateRate'] },
+          { id: 'covar', title: t.covar, fields: ['covarSetup', 'covarMonthly', 'covarRate'] },
+        ] satisfies { id: 'private' | 'covar'; title: string; fields: TcoField[] }[]).map(path => <fieldset key={path.id} className="min-w-0 rounded-2xl border border-white/10 p-5">
+          <legend className={`px-2 text-lg font-semibold ${path.id === 'private' ? 'text-champagne' : 'text-[#80f2b0]'}`}>{path.title}</legend>
+          <div className="space-y-5">{path.fields.map(input)}</div>
+        </fieldset>)}
+      </div>
+      {!result && <p id="tco-error" role="alert" className="mt-5 text-sm text-[#ffc5a3]">{t.error}</p>}
+      {result && <div className="mt-8 border-t border-white/10 pt-7" aria-live="polite" aria-atomic="true">
+        {!hasCosts && <p className="mb-5 text-gray-300">{t.empty}</p>}
+        <div className="grid md:grid-cols-2 gap-6">
+          {[
+            { name: t.private, id: 'private', total: result.privateTotal, fixed: result.privateFixed, usage: result.privateUsage },
+            { name: t.covar, id: 'covar', total: result.covarTotal, fixed: result.covarFixed, usage: result.covarUsage },
+          ].map(path => <div key={path.id} className="min-w-0">
+            <h3 className="text-base font-semibold text-white">{path.name} · {t.total}</h3>
+            <p id={`tco-${path.id}-total`} className={`mt-3 text-2xl sm:text-3xl font-bold break-words ${path.id === 'private' ? 'text-champagne' : 'text-[#80f2b0]'}`}>{money(path.total)}</p>
+            <div aria-hidden="true" className="mt-4 h-2 rounded-full bg-white/10 overflow-hidden">
+              <div className={`h-full rounded-full ${path.id === 'private' ? 'bg-champagne' : 'bg-[#4ee48b]'}`} style={{ width: `${path.total / Math.max(result.privateTotal, result.covarTotal, 1) * 100}%` }} />
             </div>
-          </div>
-
-          {/* Parameter 2: Daily Token Throughput Slider */}
-          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-mono text-purple-400 font-bold uppercase tracking-wider flex items-center gap-2">
-                <Zap className="w-4 h-4" />
-                <span>2. {lang === 'en' ? 'Daily Token Throughput' : lang === 'zh-TW' ? '企業日均 Token 吞吐量' : '企业日均 Token 吞吐量'}</span>
-              </label>
-              <span className="text-base font-mono font-black text-cyan-300 px-2 py-0.5 rounded bg-cyan-950/80 border border-cyan-800">
-                {dailyTokensM}M <span className="text-[10px] text-slate-400 font-normal">Tokens/Day</span>
-              </span>
-            </div>
-
-            <input
-              type="range"
-              min="10"
-              max="500"
-              step="10"
-              value={dailyTokensM}
-              onChange={(e) => setDailyTokensM(Number(e.target.value))}
-              className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
-            />
-
-            <div className="flex justify-between text-[10px] font-mono text-slate-400">
-              <span>10M ({lang === 'en' ? 'Dept POC' : lang === 'zh-TW' ? '部門試點' : '部门试点'})</span>
-              <span>100M ({lang === 'en' ? 'Production Line' : lang === 'zh-TW' ? '核心業務線' : '核心业务线'})</span>
-              <span>500M+ ({lang === 'en' ? 'Enterprise-Wide' : lang === 'zh-TW' ? '全行/全院級' : '全行/全院级'})</span>
-            </div>
-          </div>
-
-          {/* Parameter 3: Time Horizon */}
-          <div>
-            <label className="text-xs font-mono text-emerald-400 block mb-2 font-bold uppercase tracking-wider flex items-center gap-2">
-              <Clock className="w-4 h-4" />
-              <span>3. {lang === 'en' ? 'Evaluation Horizon & Amortization' : lang === 'zh-TW' ? '測算週期與硬體攤銷年限' : '测算周期与硬件摊销年限'}</span>
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              {(['1', '3', '5'] as TimeHorizon[]).map((yr) => (
-                <button
-                  key={yr}
-                  type="button"
-                  onClick={() => setTimeHorizon(yr)}
-                  className={`py-2 px-3 rounded-xl text-xs font-mono font-bold border transition-all cursor-pointer ${
-                    timeHorizon === yr
-                      ? 'bg-emerald-950/60 border-emerald-500 text-emerald-300'
-                      : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {yr} {lang === 'en' ? 'Year(s)' : lang === 'zh-TW' ? '年期' : '年期'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Advanced Custom Param Toggle (PUE & MLOps Staff) */}
-          <div className="pt-2 border-t border-slate-800">
-            <button
-              onClick={() => setShowAdvanced(!showAdvanced)}
-              className="text-xs font-mono text-slate-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Settings2 className="w-3.5 h-3.5" />
-              <span>
-                {showAdvanced
-                  ? (lang === 'en' ? 'Hide Advanced Data Center Parameters' : '收起高级机房与运维参数')
-                  : (lang === 'en' ? 'Customize PUE & MLOps Team Payroll' : '自定义机房 PUE 能耗与运维团队编制')}
-              </span>
-            </button>
-
-            {showAdvanced && (
-              <div className="mt-3 p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-4">
-                <div>
-                  <div className="flex justify-between text-xs font-mono text-slate-300 mb-1">
-                    <span>{lang === 'en' ? 'Data Center PUE Index:' : '机房能耗 PUE 指标:'}</span>
-                    <span className="text-cyan-300 font-bold">{customPue.toFixed(2)}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1.15"
-                    max="1.80"
-                    step="0.05"
-                    value={customPue}
-                    onChange={(e) => setCustomPue(Number(e.target.value))}
-                    className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
-                  />
-                  <div className="flex justify-between text-[9px] font-mono text-slate-500 mt-1">
-                    <span>1.15 (Green DC)</span>
-                    <span>1.35 (Industry Avg)</span>
-                    <span>1.80 (Standard Server Room)</span>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-mono text-slate-300 mb-1">
-                    <span>{lang === 'en' ? 'Dedicated MLOps & Infosec Team Size:' : '专职 MLOps 与安全运维团队规模:'}</span>
-                    <span className="text-purple-300 font-bold">{customOpsTeamSize} {lang === 'en' ? 'Engineers' : '人'}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="6"
-                    step="1"
-                    value={customOpsTeamSize}
-                    onChange={(e) => setCustomOpsTeamSize(Number(e.target.value))}
-                    className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-400"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
+            <dl className="mt-4 space-y-2 text-sm text-gray-300">
+              <div className="flex flex-wrap justify-between gap-2"><dt>{t.fixed}</dt><dd>{money(path.fixed)}</dd></div>
+              <div className="flex flex-wrap justify-between gap-2"><dt>{t.usage}</dt><dd>{money(path.usage)}</dd></div>
+            </dl>
+          </div>)}
         </div>
-
-        {/* Right Column: Comparative Results & Real-time Visuals (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-          
-          {/* Comparison Cards: Private vs CovarAI */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            
-            {/* Option A: Private On-Premise */}
-            <div className="p-5 rounded-2xl bg-slate-900/70 border border-red-500/20 flex flex-col justify-between relative overflow-hidden">
-              <div className="absolute top-0 right-0 px-3 py-1 bg-red-950/80 border-b border-l border-red-500/30 text-red-400 text-[10px] font-mono">
-                {lang === 'en' ? 'Traditional On-Premise' : lang === 'zh-TW' ? '傳統本地重資產私有化' : '传统本地重资产私有化'}
-              </div>
-              <div className="mb-4">
-                <div className="flex items-center gap-2 text-slate-400 text-xs font-mono mb-2">
-                  <Server className="w-4 h-4 text-red-400" />
-                  <span>{years} {lang === 'en' ? 'Yr Total Cost of Ownership (TCO)' : lang === 'zh-TW' ? '年總擁有成本 (TCO)' : '年总拥有成本 (TCO)'}</span>
-                </div>
-                <div className="text-2xl sm:text-3xl font-black font-mono text-red-400">
-                  {formatCurrency(calculations.privateTotalCost)}
-                </div>
-                <div className="text-[11px] font-mono text-slate-400 mt-1">
-                  {lang === 'en' ? 'Unit Cost: ' : '综合单价: '}
-                  <span className="text-red-300 font-bold">{currency === 'CNY' ? '¥' : '$'}{calculations.privateCostPerM.toFixed(3)}</span> / 1M Tokens
-                </div>
-              </div>
-
-              <div className="space-y-1.5 text-[11px] font-mono text-slate-400 border-t border-slate-800 pt-3">
-                <div className="flex justify-between">
-                  <span>{lang === 'en' ? 'Hardware CapEx:' : lang === 'zh-TW' ? '硬體採購 (CapEx):' : '硬件采购 (CapEx):'}</span>
-                  <span className="text-slate-300">{formatCurrency(calculations.hardwareCapex)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>{lang === 'en' ? 'MLOps Payroll (OpEx):' : lang === 'zh-TW' ? '運維薪酬 (OpEx):' : '运维薪酬 (OpEx):'}</span>
-                  <span className="text-slate-300">{formatCurrency(calculations.opsStaffTotal)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>{lang === 'en' ? 'Power & PUE Cooling:' : lang === 'zh-TW' ? '機房電費與空調:' : '机房电费与空调:'}</span>
-                  <span className="text-slate-300">{formatCurrency(calculations.powerTotal)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>{lang === 'en' ? 'Depreciation & Maint:' : lang === 'zh-TW' ? '硬體折舊與維保:' : '硬件折旧与维保:'}</span>
-                  <span className="text-slate-300">{formatCurrency(calculations.depreciationAndMaintTotal)}</span>
-                </div>
-                <div className="flex justify-between pt-1 border-t border-slate-800/80">
-                  <span>{lang === 'en' ? 'Deployment Lead Time:' : lang === 'zh-TW' ? '交付週期:' : '交付周期:'}</span>
-                  <span className="text-red-400 font-bold">
-                    {calculations.daysToDeployPrivate} {lang === 'en' ? 'Days (Procurement Lead Time)' : lang === 'zh-TW' ? '天 (漫長採購配置)' : '天 (漫长采购配置)'}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Option B: CovarAI Sovereign Cloud */}
-            <div className="p-5 rounded-2xl bg-cyan-950/20 border border-cyan-500/50 flex flex-col justify-between relative overflow-hidden glow-cyan">
-              <div className="absolute top-0 right-0 px-3 py-1 bg-cyan-500 text-black text-[10px] font-mono font-bold">
-                {lang === 'en' ? 'CovarAI Sovereign Cloud' : lang === 'zh-TW' ? 'CovarAI 零明文主權雲' : 'CovarAI 零明文主权云'}
-              </div>
-              <div className="mb-4">
-                <div className="flex items-center gap-2 text-cyan-400 text-xs font-mono mb-2">
-                  <Cloud className="w-4 h-4" />
-                  <span>{years} {lang === 'en' ? 'Yr Total Cost of Ownership (TCO)' : lang === 'zh-TW' ? '年總擁有成本 (TCO)' : '年总拥有成本 (TCO)'}</span>
-                </div>
-                <div className="text-2xl sm:text-3xl font-black font-mono text-cyan-300">
-                  {formatCurrency(calculations.covarTotalCost)}
-                </div>
-                <div className="text-[11px] font-mono text-cyan-300/80 mt-1">
-                  {lang === 'en' ? 'Unit Cost: ' : '综合单价: '}
-                  <span className="text-emerald-300 font-bold">{currency === 'CNY' ? '¥' : '$'}{calculations.covarCostPerM.toFixed(3)}</span> / 1M Tokens
-                </div>
-              </div>
-
-              <div className="space-y-1.5 text-[11px] font-mono text-slate-300 border-t border-cyan-900/50 pt-3">
-                <div className="flex justify-between">
-                  <span>{lang === 'en' ? 'Hardware CapEx:' : lang === 'zh-TW' ? '硬體固定資產 (CapEx):' : '硬件固定资产 (CapEx):'}</span>
-                  <span className="text-emerald-400 font-bold">$0 ({lang === 'en' ? 'Zero Hardware Upfront' : lang === 'zh-TW' ? '零重資產墊資' : '零重资产垫资'})</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>{lang === 'en' ? 'Public Cloud GPU Compute:' : lang === 'zh-TW' ? '彈性公有 GPU 算力:' : '弹性公有 GPU 算力:'}</span>
-                  <span className="text-cyan-300">{formatCurrency(calculations.cloudComputeCost)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>{lang === 'en' ? 'CovarPri Obfuscation License:' : lang === 'zh-TW' ? 'CovarPri 密態核心許可:' : 'CovarPri 密态核心许可:'}</span>
-                  <span className="text-cyan-300">{formatCurrency(calculations.covarPriSoftwareLicense)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>{lang === 'en' ? 'Sovereign Edge Gateway:' : lang === 'zh-TW' ? '內網代理網關維保:' : '内网代理网关维保:'}</span>
-                  <span className="text-cyan-300">{formatCurrency(calculations.sovereignEdgeGatewayCost)}</span>
-                </div>
-                <div className="flex justify-between pt-1 border-t border-cyan-900/80">
-                  <span>{lang === 'en' ? 'Deployment Lead Time:' : lang === 'zh-TW' ? '交付週期:' : '交付周期:'}</span>
-                  <span className="text-emerald-400 font-bold">
-                    {lang === 'en' ? '1 Day (Instant Docker Appliance)' : lang === 'zh-TW' ? '1 天即刻上線 (Docker 鏡像)' : '1 天即刻上线 (Docker 镜像)'}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          {/* High-Impact Savings Banner */}
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-slate-900 to-cyan-950/80 border border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-emerald-400 text-xs font-mono font-bold mb-1">
-                <TrendingDown className="w-4 h-4" />
-                <span>
-                  {years} {lang === 'en' ? 'Yr Net Total Savings' : lang === 'zh-TW' ? '年綜合淨節省開銷 (Net Savings)' : '年综合净节省开销 (Net Savings)'}
-                </span>
-              </div>
-              <div className="text-3xl sm:text-4xl font-black font-mono text-emerald-300">
-                {formatCurrency(calculations.totalSavings)}
-                <span className="text-lg font-normal text-emerald-400 ml-2">
-                  (-{calculations.savingsPercent}%)
-                </span>
-              </div>
-            </div>
-
-            <div className="text-right sm:border-l sm:border-emerald-500/30 sm:pl-6">
-              <div className="text-[11px] font-mono text-slate-300 flex items-center gap-1.5 justify-end">
-                <Leaf className="w-3.5 h-3.5 text-emerald-400" />
-                <span>
-                  {lang === 'en'
-                    ? `Carbon Abatement: ~${calculations.carbonSavedTons} Tons CO₂`
-                    : lang === 'zh-TW'
-                    ? `碳減排優化：~${calculations.carbonSavedTons} 噸 CO₂`
-                    : `碳减排优化：~${calculations.carbonSavedTons} 吨 CO₂`}
-                </span>
-              </div>
-              <div className="text-[11px] font-mono text-cyan-300 flex items-center gap-1.5 justify-end mt-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
-                <span>
-                  {lang === 'en'
-                    ? 'Privilege Penalty Risk: $0.00'
-                    : lang === 'zh-TW'
-                    ? '特權失效賠償風險：$0.00'
-                    : '特权失效赔偿风险：$0.00'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Action CTA */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-            <span className="text-xs text-slate-400 font-mono">
-              {lang === 'en'
-                ? `* Based on actual ${currentModel.gpuCount}x GPU server pods, InfiniBand topology, PUE ${customPue.toFixed(2)}, and ${customOpsTeamSize}-engineer MLOps team overhead.`
-                : lang === 'zh-TW'
-                ? `* 基於 ${currentModel.gpuCount} 卡專用集群硬體、InfiniBand 組網、PUE ${customPue.toFixed(2)} 能耗及 ${customOpsTeamSize} 人 MLOps 維運團隊測算。`
-                : `* 基于 ${currentModel.gpuCount} 卡专用集群硬件、InfiniBand 组网、PUE ${customPue.toFixed(2)} 能耗及 ${customOpsTeamSize} 人 MLOps 运维团队测算。`}
-            </span>
-            <button
-              onClick={() => onRequestDemo?.(`TCO Simulation: ${currentModel.name}, ${dailyTokensM}M tokens/day, ${years}yr horizon, PUE ${customPue}, Team: ${customOpsTeamSize}`)}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-bold font-mono flex items-center justify-center gap-2 shadow-lg glow-cyan transition-all active:scale-95 cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Request Full TCO Audit Report' : lang === 'zh-TW' ? '獲取企業專屬算力評估報告' : '获取企业专属算力评估报告'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-        </div>
-
+        {hasCosts && <div className="mt-7 rounded-2xl bg-[#0d301b] p-5">
+          <h3 className="text-base font-semibold text-white">{differenceLabel}</h3>
+          <p id="tco-difference" className="mt-2 text-2xl font-bold text-[#80f2b0] break-words">{money(Math.abs(result.savings))}
+            {result.savingsPercent !== null && <span className="ml-3 text-lg">({number(Math.abs(result.savingsPercent))}%)</span>}
+          </p>
+          <p id="tco-crossing" className="mt-4 text-sm text-gray-200 leading-relaxed">{result.breakEvenTokens === null ? crossingDescription : <>
+            {t.crossing}: {number(result.breakEvenTokens)} {t.tokens}<br />{t.above} {result.covarCheaperAbove ? t.covar : t.private}
+          </>}</p>
+        </div>}
+      </div>}
+      <p className="mt-6 text-sm text-gray-300 leading-relaxed">{t.formula}</p>
+      <div className="mt-6 flex flex-wrap gap-4">
+        <button onClick={() => onRequestDemo({ source: 'tco' })} className="min-h-12 rounded-full bg-[#4ee48b] px-5 py-3 font-bold text-[#05160b] inline-flex items-center gap-2">
+          {t.action}<ArrowRight aria-hidden="true" className="w-4 h-4 shrink-0" />
+        </button>
+        <button onClick={download} disabled={!result || !hasCosts} className="min-h-12 rounded-full border border-[#4ee48b]/30 px-5 py-3 text-sm font-semibold text-[#80f2b0] disabled:opacity-50 inline-flex items-center gap-2">
+          <Download aria-hidden="true" className="w-4 h-4 shrink-0" />{t.export}
+        </button>
       </div>
     </div>
-  );
-};
+  </section>;
+}

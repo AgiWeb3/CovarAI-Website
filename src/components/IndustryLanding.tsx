@@ -1,39 +1,67 @@
 import React from 'react';
+import { ArrowRight } from 'lucide-react';
 import type { IndustryScenarioId, Language } from '../types';
-import { routeContent } from '../utils/routes';
-import { industryCopy } from '../utils/industries';
+import { routePath } from '../utils/routes';
+import { industryCopy, industryStories } from '../utils/industries';
+import { homeCopy } from '../utils/home';
+import type { InquiryContext } from '../utils/inquiry';
+import { productDetails } from '../utils/products';
+import { InquiryCTA } from './SiteSections';
 
 interface Props {
   lang: Language;
   industry: IndustryScenarioId;
-  onRequestDemo: (scenario: string) => void;
+  onRequestDemo: (context: InquiryContext) => void;
+  search?: string;
 }
 
-export function IndustryLanding({ lang, industry, onRequestDemo }: Props) {
-  const { title, description } = routeContent({ lang, page: `solutions/${industry}` });
+export function IndustryLanding({ lang, industry, onRequestDemo, search = '' }: Props) {
   const details = industryCopy[industry][lang];
-  const label = lang === 'en' ? 'Request an evaluation' : lang === 'zh-TW' ? '預約方案評估' : '预约方案评估';
-  const notice = lang === 'en'
-    ? 'Capabilities, deployment requirements and applicable compliance obligations depend on the specific use case. Contact us to discuss your requirements.'
-    : lang === 'zh-TW'
-    ? '實際功能、部署要求及適用合規義務取決於具體場景，歡迎聯繫我們討論您的需求。'
-    : '实际功能、部署要求及适用合规义务取决于具体场景，欢迎联系我们讨论您的需求。';
-
+  const story = industryStories[industry][lang];
+  const context: InquiryContext = { source: 'industry', industry };
+  const index = (['legal', 'healthcare', 'finance'] as const).indexOf(industry);
   return (
-    <section className="max-w-5xl mx-auto px-6 pt-36 pb-24 min-h-[70vh]">
-      <p className="text-[#4ee48b] text-sm font-mono mb-5">COVARAI / {industry.toUpperCase()}</p>
-      <h1 className="text-4xl sm:text-6xl font-bold text-white mb-6">{title.split(' | ')[0]}</h1>
-      <p className="text-lg text-gray-200 max-w-3xl leading-relaxed mb-6">{description}</p>
-      <p className="text-sm text-gray-400 max-w-3xl leading-relaxed mb-10">{notice}</p>
-      <h2 className="text-2xl font-bold text-white mb-4">{details.heading}</h2>
-      <ul className="grid gap-3 sm:grid-cols-3 mb-10">
-        {details.examples.map((example) => <li key={example} className="rounded-xl border border-[#1f794d]/50 bg-[#061c0e] p-5 text-gray-200">{example}</li>)}
-      </ul>
-      <h2 className="text-2xl font-bold text-white mb-4">{details.reviewHeading}</h2>
-      <p className="text-gray-300 leading-relaxed mb-10 max-w-3xl">{details.review}</p>
-      <button onClick={() => onRequestDemo(`Industry: ${industry}`)} className="px-6 py-3 rounded-xl bg-[#4ee48b] text-[#05160b] font-bold hover:bg-[#80f2b0]">
-        {label}
-      </button>
-    </section>
+    <div>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-12">
+        <p className="brand-eyebrow text-sm font-medium">{homeCopy[lang].industries.names[index]}</p>
+        <h1 className="mt-4 max-w-4xl text-3xl sm:text-5xl font-bold text-white leading-tight">{story.title}</h1>
+        <p className="mt-6 max-w-3xl text-lg text-gray-200 leading-relaxed">{story.challenge}</p>
+        <button onClick={() => onRequestDemo(context)} className="mt-7 min-h-12 px-6 py-3 rounded-full bg-[#4ee48b] text-[#05160b] font-bold inline-flex items-center gap-2">
+          {homeCopy[lang].hero.primary}<ArrowRight aria-hidden="true" className="w-4 h-4" />
+        </button>
+      </section>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-white/10">
+        <h2 className="text-2xl sm:text-3xl font-bold text-white">{story.challengeTitle}</h2>
+        <h3 className="mt-6 text-base font-semibold text-[#80f2b0]">{details.heading}</h3>
+        <ul className="mt-5 grid sm:grid-cols-3 gap-4">
+          {details.examples.map(example => <li key={example} className="rounded-2xl border border-[#1f794d]/40 bg-[#061c0e]/70 p-6 text-gray-200">{example}</li>)}
+        </ul>
+      </section>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h2 className="text-2xl sm:text-3xl font-bold text-white">{story.flowTitle}</h2>
+        <ol className="mt-8 grid lg:grid-cols-3 gap-6">
+          {story.flow.map((step, stepIndex) => <li key={step.title} className="min-w-0 border-t border-champagne/25 pt-5">
+            <span className="font-mono text-sm text-champagne">0{stepIndex + 1}</span>
+            <h3 className="mt-3 text-xl font-semibold text-white">{step.title}</h3>
+            <p className="mt-4 text-sm text-gray-300 leading-relaxed">{step.description}</p>
+          </li>)}
+        </ol>
+        <div className="mt-8 rounded-2xl bg-[#0d301b]/60 border border-[#4ee48b]/20 p-6">
+          <h3 className="text-lg font-semibold text-white">{details.reviewHeading}</h3>
+          <p className="mt-3 text-gray-200 leading-relaxed">{details.review}</p>
+        </div>
+      </section>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h2 className="text-2xl sm:text-3xl font-bold text-white">{story.productsTitle}</h2>
+        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {story.products.map(product => <a key={product} href={`${routePath({ lang, page: 'products' })}${search}#${product.toLowerCase()}`} className="min-w-0 rounded-2xl border border-[#1f794d]/50 bg-[#061c0e]/70 p-6 hover:border-[#4ee48b] transition-colors">
+            <h3 className="text-xl font-bold text-[#80f2b0]">{product}</h3>
+            <p className="mt-4 text-sm text-gray-300 leading-relaxed">{productDetails[lang][product].output}</p>
+            <ArrowRight aria-hidden="true" className="mt-5 w-4 h-4 text-[#80f2b0]" />
+          </a>)}
+        </div>
+      </section>
+      <InquiryCTA lang={lang} context={context} onRequestDemo={onRequestDemo} />
+    </div>
   );
 }

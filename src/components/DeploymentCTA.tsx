@@ -692,15 +692,6 @@ export const DeploymentCTA: React.FC<DeploymentCTAProps> = ({ lang }) => {
             </div>
 
             <div className="flex flex-wrap items-center gap-6 text-gray-400">
-              <span
-                className="text-zinc-500 hover:text-zinc-400 transition-colors cursor-not-allowed flex items-center gap-1 select-none"
-                title={lang === 'en' ? 'Whitepaper is currently being updated for official release' : lang === 'zh-TW' ? '技術白皮書正在完善中，後續正式發布' : '技术白皮书正在完善中，后续正式放出'}
-              >
-                <span>{footer?.links?.whitepaper || (lang === 'en' ? 'Whitepaper' : lang === 'zh-TW' ? '技術白皮書' : '技术白皮书')}</span>
-                <span className="text-[9px] px-1 py-0.2 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 font-mono">
-                  {lang === 'en' ? 'Updating' : lang === 'zh-TW' ? '完善中' : '完善中'}
-                </span>
-              </span>
               <a href="#solutions" className="hover:text-cyan-400 transition-colors">
                 {footer?.links?.solutions || 'Solutions'}
               </a>
@@ -716,8 +707,7 @@ export const DeploymentCTA: React.FC<DeploymentCTAProps> = ({ lang }) => {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row justify-between items-center text-gray-500 font-mono text-[10px] gap-2 pt-4 border-t border-white/[0.04]">
-            <span>{footer?.complianceNotice}</span>
+          <div className="flex justify-center sm:justify-end items-center font-mono text-[10px] pt-4 border-t border-white/[0.04]">
             <span className="uppercase tracking-widest text-gray-400 text-center sm:text-right">Silicon Valley · Singapore · Hong Kong · Shanghai</span>
           </div>
         </footer>

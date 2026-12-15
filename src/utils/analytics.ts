@@ -1,4 +1,5 @@
-export type AnalyticsEvent = 'cta_click' | 'form_start' | 'form_success' | 'form_failure' | 'whitepaper_view';
+import type { AnalyticsDetail, AnalyticsEvent } from './analytics-events';
+export type { AnalyticsEvent } from './analytics-events';
 export const ANALYTICS_CONSENT_KEY = 'covarai_analytics_consent';
 
 export function analyticsEnabled(): boolean {
@@ -9,12 +10,12 @@ export function analyticsEnabled(): boolean {
   }
 }
 
-export function trackEvent(event: AnalyticsEvent): void {
+export function trackEvent(event: AnalyticsEvent, detail?: AnalyticsDetail): void {
   if (!analyticsEnabled()) return;
   void fetch('/api/events', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ event, path: window.location.pathname }),
+    body: JSON.stringify({ event, path: window.location.pathname, ...(detail ? { detail } : {}) }),
     keepalive: true,
   }).then((response) => {
     if (!response.ok) console.warn(`Analytics event failed: HTTP ${response.status}`);

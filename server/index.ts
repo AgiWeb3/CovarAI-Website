@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pool } from './db';
 import { notifyNewLead } from './mailer';
 import { validateLead } from './validation';
-import { parseRoute } from '../src/utils/routes';
+import { validateWebsiteEvent } from './events';
 import { requireAdmin, requireSameOrigin } from './admin-auth';
 import { adminPage, escapeHtml } from './admin-html';
 import { createCrmRouter } from './crm';
@@ -71,15 +71,17 @@ app.use('/api/admin', (_req, res, next) => {
 }, adminApiLimiter, createAdminApi(pool, crmSyncConfig.enabled));
 
 app.post('/api/events', eventLimiter, async (req, res, next) => {
-  const allowedEvents = ['cta_click', 'form_start', 'form_success', 'form_failure', 'whitepaper_view'];
-  const { event, path: pagePath } = req.body ?? {};
-  if (typeof event !== 'string' || !allowedEvents.includes(event) ||
-      typeof pagePath !== 'string' || pagePath.length > 128 || !parseRoute(pagePath)) {
+  const event = validateWebsiteEvent(req.body);
+  if (!event) {
     res.status(400).json({ error: 'Invalid event.' });
     return;
   }
   try {
-    await pool.query('INSERT INTO website_events (event_name, page_path) VALUES ($1, $2)', [event, pagePath]);
+    if (event.detailEvent) {
+      await pool.query('INSERT INTO website_events (event_name, page_path) VALUES ($1, $2), ($3, $2)', [event.name, event.path, event.detailEvent]);
+    } else {
+      await pool.query('INSERT INTO website_events (event_name, page_path) VALUES ($1, $2)', [event.name, event.path]);
+    }
     res.status(204).end();
   } catch (error) {
     next(error);

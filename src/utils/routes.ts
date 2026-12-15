@@ -1,4 +1,6 @@
 import type { ActivePageView, IndustryScenarioId, Language } from '../types';
+import { siteCopy } from './site';
+import { industryStories } from './industries';
 
 export type PageId = ActivePageView | `solutions/${IndustryScenarioId}`;
 export interface SiteRoute { lang: Language; page: PageId }
@@ -30,9 +32,9 @@ export function languageFromQuery(value: string | null): Language | null {
 
 const content: Record<PageId, Record<Language, { title: string; description: string }>> = {
   home: {
-    'zh-CN': { title: 'CovarAI — 企业 AI 安全基础设施', description: '探索面向企业 AI 应用的数据保护、部署方案和架构评估。' },
-    'zh-TW': { title: 'CovarAI — 企業 AI 安全基礎設施', description: '探索面向企業 AI 應用的資料保護、部署方案和架構評估。' },
-    en: { title: 'CovarAI — Enterprise AI Security Infrastructure', description: 'Explore data protection, deployment options and architecture evaluations for enterprise AI.' },
+    'zh-CN': { title: 'CovarAI — 机密推理基础设施', description: 'CovarAI 以机密推理为核心，连接敏感数据保护、可信执行与 AI / Agent 调用治理，帮助企业将 AI 用于知识检索、文档分析与业务协作。' },
+    'zh-TW': { title: 'CovarAI — 機密推理基礎設施', description: 'CovarAI 以機密推理為核心，連結敏感資料保護、可信執行與 AI / Agent 呼叫治理，協助企業將 AI 用於知識檢索、文件分析與業務協作。' },
+    en: { title: 'CovarAI — Confidential Inference Infrastructure', description: 'CovarAI connects confidential inference, sensitive data protection, trusted execution and AI / agent access governance for enterprise knowledge search, document analysis and collaboration.' },
   },
   executive: {
     'zh-CN': { title: '商业决策 | CovarAI', description: '了解企业 AI 安全部署的业务考量与方案评估。' },
@@ -72,5 +74,23 @@ const content: Record<PageId, Record<Language, { title: string; description: str
 };
 
 export function routeContent(route: SiteRoute) {
+  if (route.page === 'products') return { title: `${siteCopy[route.lang].products.tag} | CovarAI`, description: siteCopy[route.lang].products.description };
+  if (route.page === 'executive' || route.page === 'security' || route.page === 'developer') {
+    const copy = siteCopy[route.lang].audiences[route.page];
+    return { title: `${copy.tag} | CovarAI`, description: copy.description };
+  }
+  const industry = route.page === 'solutions/legal' ? 'legal' : route.page === 'solutions/healthcare' ? 'healthcare' : route.page === 'solutions/finance' ? 'finance' : null;
+  if (industry) return { title: content[route.page][route.lang].title, description: industryStories[industry][route.lang].challenge };
   return content[route.page][route.lang];
+}
+
+export function pageStructuredData(route: SiteRoute) {
+  const { title, description } = routeContent(route);
+  return { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebPage', name: title, description, url: `${canonicalOrigin}${routePath(route)}`, inLanguage: route.lang },
+    { '@type': 'Organization', '@id': `${canonicalOrigin}/#organization`, name: 'CovarAI',
+      url: canonicalOrigin, logo: `${canonicalOrigin}/logo.svg`,
+      description: content.home[route.lang].description,
+      contactPoint: { '@type': 'ContactPoint', contactType: 'Business inquiries', email: 'contact@covarai.com' } },
+  ] };
 }

@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
-html:not(.aos-ready) [data-aos] {
+[data-aos] {
   opacity: 1 !important;
   transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
 }
 
 @media (max-width: 639px) {
@@ -27,6 +31,7 @@ html:not(.aos-ready) [data-aos] {
   --color-mint-500: #33cf72;
   --color-mint-600: #1fa755;
   --color-electric-blue: #0099ff;
+  --color-champagne: #d6c7ab;
 
   /* Re-map cyan to the Capital & Code signature Electric Mint palette */
   --color-cyan-200: #b4f9d0;
@@ -40,12 +45,24 @@ html:not(.aos-ready) [data-aos] {
   --color-cyan-950: #051d0f;
 }
 
+@layer components {
+  .brand-eyebrow {
+    color: var(--color-champagne);
+  }
+
+  .surface-accent {
+    border-color: color-mix(in srgb, var(--color-champagne) 25%, transparent);
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--color-champagne) 6%, transparent), transparent 60%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-champagne) 8%, transparent);
+  }
+}
+
 @layer base {
   :root {
-    --font-latin: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-latin: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-zh-sc: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Source Han Sans SC', system-ui, sans-serif;
     --font-zh-tc: 'Noto Sans TC', 'PingFang TC', 'Hiragino Sans TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Source Han Sans TC', system-ui, sans-serif;
-    --font-code: 'JetBrains Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    --font-code: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   }
 
   html {
